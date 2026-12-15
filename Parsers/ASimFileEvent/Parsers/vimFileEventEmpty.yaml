@@ -1,12 +1,12 @@
 Parser:
   Title: File Event ASIM schema function
-  Version: '0.1'
-  LastUpdated: June 28, 2021
+  Version: '1.0.0'
+  LastUpdated: Aug 06, 2026
 Product:
   Name: Microsoft Sentinel
 Normalization:
   Schema: FileEvent
-  Version: '0.1.0'
+  Version: '1.0.0'
 References:
 - Title: ASIM File Event Schema
   Link: https://aka.ms/ASimFileEventDoc
@@ -15,9 +15,12 @@ References:
 Description: |
   This function returns an empty ASIM File Event schema.
 ParserName: vimFileEventEmpty
+EquivalentBuiltInParser: _Im_FileEvent_Empty
 ParserQuery: |
   let FileEvent=datatable(
+      TimeGenerated:datetime,
       _ResourceId:string,
+      Type:string,
       ActingAppId:string,
       ActingAppName:string,
       ActingAppType:string,
@@ -25,25 +28,40 @@ ParserQuery: |
       ActingProcessGuid:string,
       ActingProcessId:string,
       ActingProcessName:string,
+      ActingApplicationEntityKey:string,
+      ActorDNUsername:string,
       ActorOriginalUserType:string,
+      ActingProcessEntityKey:string,
       ActorScope:string,
       ActorScopeId:string,
       ActorSessionId:string,
+      ActorSimpleUsername:string,
+      ActorUpn:string,
       ActorUserAadId:string,
+      ActorUserAdditionalIds:dynamic,
+      ActorUserAWSId:string,
+      ActorUserEntityKey:string,
       ActorUserId:string,
       ActorUserIdType:string,
       ActorUsername:string,
       ActorUsernameType:string,
+      ActorUserOktaId:string,
+      ActorUserPuid:string,
       ActorUserSid:string,
       ActorUserType:string,
+      ActorUserUid:string,
+      ActorUserUpn:string,
+      ActorWindowsUsername:string,
+      AdditionalEntities:dynamic,
       AdditionalFields:dynamic,
       Application:string,
-      DstDescription:string,
+      Dst:string,
       Dvc:string,
       DvcAction:string,
       DvcDescription:string,
       DvcDomain:string,
       DvcDomainType:string,
+      DvcEntityKey:string,
       DvcFQDN:string,
       DvcHostname:string,
       DvcId:string,
@@ -54,7 +72,9 @@ ParserQuery: |
       DvcOriginalAction:string,
       DvcOs:string,
       DvcOsVersion:string,
+      DvcScope:string,
       DvcScopeId:string,
+      DvcZone:string,
       EventCount:int,
       EventEndTime:datetime,
       EventMessage:string,
@@ -68,10 +88,12 @@ ParserQuery: |
       EventProductVersion:string,
       EventReportUrl:string,
       EventResult:string,
+      EventResultDetails:string,
       EventSchema:string,
       EventSchemaVersion:string,
       EventSeverity:string,
       EventStartTime:datetime,
+      EventSubType:string,
       EventType:string,
       EventUid:string,
       EventVendor:string,
@@ -97,6 +119,7 @@ ParserQuery: |
       SrcDvcScopeId:string,
       SrcFileCreationTime:datetime,
       SrcFileDirectory:string,
+      SrcFileEntityKey:string,
       SrcFileExtension:string,
       SrcFileMD5:string,
       SrcFileMimeType:string,
@@ -116,11 +139,14 @@ ParserQuery: |
       SrcHostname:string,
       SrcIpAddr:string,
       SrcPortNumber:int,
+      SrcSystemEntityKey:string,
       TargetAppId:string,
+      TargetApplicationEntityKey:string,
       TargetAppName:string,
       TargetAppType:string,
       TargetFileCreationTime:datetime,
       TargetFileDirectory:string,
+      TargetFileEntityKey:string,
       TargetFileExtension:string,
       TargetFileMD5:string,
       TargetFileMimeType:string,
@@ -131,6 +157,7 @@ ParserQuery: |
       TargetFileSHA256:string,
       TargetFileSHA512:string,
       TargetFileSize:long,
+      TargetOriginalAppType:string,
       TargetUrl:string,
       ThreatCategory:string,
       ThreatConfidence:int,
@@ -145,11 +172,7 @@ ParserQuery: |
       ThreatOriginalConfidence:string,
       ThreatOriginalRiskLevel:string,
       ThreatRiskLevel:int,
-      TimeGenerated:datetime,
-      Type:string,
       Url:string,
-      User:string,
-      ActorUserPuid:string,
-      ActorUpn:string
+      User:string
   )[];
   FileEvent

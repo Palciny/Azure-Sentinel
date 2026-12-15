@@ -2,10 +2,63 @@
   "version": "Notebook/1.0",
   "items": [
     {
+      "type": 1,
+      "content": {
+        "json": "## Okta Single Sign-On Workbook\n\n**Purpose:** Monitor and investigate Okta authentication, session, and administrative activity in Microsoft Sentinel.\n\n**Data source:** This workbook uses data from the OktaSSO table.\n\n**Prerequisites:**\n- Deploy and configure the Okta data connector \n- Verify that data is ingesting into the OktaSSO table\n- Ensure you have read access to the selected Microsoft Sentinel workspace\n\n**How to use:** Select Subscription, Workspace, Time Range, and Domain at the top of the workbook, then use the Administrative, Application, and Session/User Analysis tabs for investigation.\n\n---"
+      },
+      "name": "introduction"
+    },
+    {
       "type": 9,
       "content": {
         "version": "KqlParameterItem/1.0",
         "parameters": [
+          {
+            "id": "314d02bf-4691-43fa-af59-d67073c8b8fa",
+            "version": "KqlParameterItem/1.0",
+            "name": "DefaultSubscription_Internal",
+            "type": 1,
+            "isRequired": true,
+            "query": "where type =~ 'microsoft.operationalinsights/workspaces'\r\n| take 1\r\n| project subscriptionId",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "isHiddenWhenLocked": true,
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources",
+            "key": "314d02bf-4691-43fa-af59-d67073c8b8fa"
+          },
+          {
+            "id": "e6ded9a1-a83c-4762-938d-5bf8ff3d3d38",
+            "version": "KqlParameterItem/1.0",
+            "name": "Subscription",
+            "type": 6,
+            "isRequired": true,
+            "query": "summarize by subscriptionId\r\n| project value = strcat(\"/subscriptions/\", subscriptionId), label = subscriptionId, selected = iff(subscriptionId =~ '{DefaultSubscription_Internal}', true, false)",
+            "typeSettings": {
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources",
+            "key": "e6ded9a1-a83c-4762-938d-5bf8ff3d3d38"
+          },
+          {
+            "id": "e3225ed0-6210-40a1-b2d0-66e42ffa71d6",
+            "version": "KqlParameterItem/1.0",
+            "name": "Workspace",
+            "type": 5,
+            "isRequired": true,
+            "query": "resources\r\n| where type =~ 'microsoft.operationalinsights/workspaces'\r\n| order by name asc\r\n| summarize Selected = makelist(id, 10), All = makelist(id, 1000)\r\n| mvexpand All limit 100\r\n| project value = tostring(All), label = tostring(All), selected = iff(Selected contains All, true, false)",
+            "crossComponentResources": [
+              "{Subscription}"
+            ],
+            "typeSettings": {
+              "showDefault": false
+            },
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources",
+            "key": "e3225ed0-6210-40a1-b2d0-66e42ffa71d6"
+          },
           {
             "id": "23197862-8ab5-4aa4-8e78-bb26fbf1a6bc",
             "version": "KqlParameterItem/1.0",
@@ -75,7 +128,7 @@
             "multiSelect": true,
             "quote": "'",
             "delimiter": ",",
-            "query": "Okta_CL\n| summarize by domain_s",
+            "query": "OktaSSO\n| summarize by domain_s",
             "value": [
               "value::all"
             ],
@@ -144,7 +197,7 @@
             "multiSelect": true,
             "quote": "'",
             "delimiter": ",",
-            "query": "Okta_CL\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| distinct tostring(target_s.alternateId)\r\n| sort by target_s_alternateId asc",
+            "query": "OktaSSO\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| distinct tostring(target_s.alternateId)\r\n| sort by target_s_alternateId asc",
             "value": [
               "value::all"
             ],
@@ -176,7 +229,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where eventType_s == \"user.session.start\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize Count = count() by Results = outcome_result_s, bin(TimeGenerated, {TimeRange:grain})",
+        "query": "OktaSSO\r\n| where eventType_s == \"user.session.start\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize Count = count() by Results = outcome_result_s, bin(TimeGenerated, {TimeRange:grain})",
         "size": 0,
         "title": "Console Login by Result",
         "timeContext": {
@@ -218,7 +271,11 @@
               "color": "green"
             }
           ]
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "exportParameterName": "SelectedRow_0",
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -232,7 +289,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where eventType_s == \"user.session.start\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where outcome_result_s == \"FAILURE\"\r\n| summarize Total = count() by User = actor_alternateId_s\r\n| top 10 by Total",
+        "query": "OktaSSO\r\n| where eventType_s == \"user.session.start\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where outcome_result_s == \"FAILURE\"\r\n| summarize Total = count() by User = actor_alternateId_s\r\n| top 10 by Total",
         "size": 0,
         "title": "Top 10 Failed Console Logins by User",
         "timeContext": {
@@ -251,7 +308,8 @@
                 "palette": "coldHot"
               }
             }
-          ]
+          ],
+          "showExportToExcel": true
         },
         "tileSettings": {
           "showBorder": false,
@@ -285,7 +343,11 @@
               "color": "green"
             }
           ]
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true,
+        "exportParameterName": "SelectedRow_1"
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -299,7 +361,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where eventType_s == \"user.authentication.auth_via_mfa\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where outcome_result_s == \"FAILURE\"\r\n| summarize count() by actor_alternateId_s\r\n| top 10 by count_",
+        "query": "OktaSSO\r\n| where eventType_s == \"user.authentication.auth_via_mfa\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where outcome_result_s == \"FAILURE\"\r\n| summarize count() by actor_alternateId_s\r\n| top 10 by count_",
         "size": 0,
         "title": "Top 10 Failed MFA Authentications by User",
         "timeContext": {
@@ -335,7 +397,8 @@
               "columnId": "count_",
               "label": "Total"
             }
-          ]
+          ],
+          "showExportToExcel": true
         },
         "tileSettings": {
           "showBorder": false,
@@ -369,7 +432,11 @@
               "color": "green"
             }
           ]
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true,
+        "exportParameterName": "SelectedRow_2"
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -383,7 +450,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where eventType_s == \"user.authentication.auth_via_mfa\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize Count=count() by Results = outcome_result_s, bin(TimeGenerated, {TimeRange:grain})",
+        "query": "OktaSSO\r\n| where eventType_s == \"user.authentication.auth_via_mfa\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize Count=count() by Results = outcome_result_s, bin(TimeGenerated, {TimeRange:grain})",
         "size": 0,
         "title": "MFA Authentications by Result",
         "timeContext": {
@@ -425,7 +492,11 @@
               "color": "red"
             }
           ]
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "exportParameterName": "SelectedRow_0",
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -439,7 +510,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize count() by tostring(target_s.displayName)\r\n| top 10 by count_",
+        "query": "OktaSSO\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize count() by tostring(target_s.displayName)\r\n| top 10 by count_",
         "size": 0,
         "title": "Active Applications",
         "timeContext": {
@@ -469,7 +540,11 @@
               }
             }
           }
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "exportParameterName": "SelectedRow_1",
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -483,7 +558,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize count() by tostring(target_s.displayName), bin(TimeGenerated, {TimeRange:grain})",
+        "query": "OktaSSO\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| summarize count() by tostring(target_s.displayName), bin(TimeGenerated, {TimeRange:grain})",
         "size": 0,
         "title": "Active Applications",
         "timeContext": {
@@ -513,7 +588,11 @@
               }
             }
           }
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "exportParameterName": "SelectedRow_2",
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -527,7 +606,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where eventType_s == \"application.user_membership.add\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| extend TargetUser = tostring(parse_json(target_s)[0].alternateId)\r\n| extend Application = tostring(parse_json(target_s)[1].alternateId)\r\n| summarize count() by ['Event Time'] = column_ifexists('published_t', now()), ['Source User'] = actor_alternateId_s, Application, ['Target User'] = TargetUser\r\n| project-away count_\r\n| sort by ['Event Time'] desc",
+        "query": "OktaSSO\r\n| where eventType_s == \"application.user_membership.add\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| extend TargetUser = tostring(parse_json(target_s)[0].alternateId)\r\n| extend Application = tostring(parse_json(target_s)[1].alternateId)\r\n| summarize count() by ['Event Time'] = column_ifexists('published_t', now()), ['Source User'] = actor_alternateId_s, Application, ['Target User'] = TargetUser\r\n| project-away count_\r\n| sort by ['Event Time'] desc",
         "size": 0,
         "title": "Users Added to Application",
         "timeContext": {
@@ -535,7 +614,10 @@
         },
         "timeContextFromParameter": "TimeRange",
         "queryType": 0,
-        "resourceType": "microsoft.operationalinsights/workspaces"
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -549,7 +631,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where eventType_s == \"application.user_membership.remove\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| extend TargetUser = tostring(parse_json(target_s)[0].alternateId)\r\n| extend Application = tostring(parse_json(target_s)[1].alternateId)\r\n| summarize count() by column_ifexists('published_t', now()), SourceUser = actor_alternateId_s, Application, TargetUser\r\n| project-away count_\r\n| sort by column_ifexists('published_t', now()) desc\r\n",
+        "query": "OktaSSO\r\n| where eventType_s == \"application.user_membership.remove\"\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| extend TargetUser = tostring(parse_json(target_s)[0].alternateId)\r\n| extend Application = tostring(parse_json(target_s)[1].alternateId)\r\n| summarize count() by column_ifexists('published_t', now()), SourceUser = actor_alternateId_s, Application, TargetUser\r\n| project-away count_\r\n| sort by column_ifexists('published_t', now()) desc\r\n",
         "size": 0,
         "title": "Users Removed from Application",
         "timeContext": {
@@ -557,7 +639,10 @@
         },
         "timeContextFromParameter": "TimeRange",
         "queryType": 0,
-        "resourceType": "microsoft.operationalinsights/workspaces"
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -571,7 +656,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| summarize count() by tostring(target_s.alternateId), bin(TimeGenerated,{TimeRange:grain})",
+        "query": "OktaSSO\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| summarize count() by tostring(target_s.alternateId), bin(TimeGenerated,{TimeRange:grain})",
         "size": 0,
         "title": "Total Events by Application",
         "timeContext": {
@@ -580,7 +665,10 @@
         "timeContextFromParameter": "TimeRange",
         "queryType": 0,
         "resourceType": "microsoft.operationalinsights/workspaces",
-        "visualization": "barchart"
+        "visualization": "barchart",
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -594,7 +682,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| where eventType_s has \"authentication\"\r\n| where outcome_result_s == \"FAILURE\"\r\n| summarize count() by tostring(target_s.alternateId), bin(TimeGenerated,{TimeRange:grain})",
+        "query": "OktaSSO\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| where eventType_s has \"authentication\"\r\n| where outcome_result_s == \"FAILURE\"\r\n| summarize count() by tostring(target_s.alternateId), bin(TimeGenerated,{TimeRange:grain})",
         "size": 0,
         "title": "Failed Logins by Application",
         "timeContext": {
@@ -603,7 +691,10 @@
         "timeContextFromParameter": "TimeRange",
         "queryType": 0,
         "resourceType": "microsoft.operationalinsights/workspaces",
-        "visualization": "barchart"
+        "visualization": "barchart",
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -617,7 +708,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| summarize Total = count() by Application = tostring(target_s.alternateId)\r\n| top 10 by Total",
+        "query": "OktaSSO\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| summarize Total = count() by Application = tostring(target_s.alternateId)\r\n| top 10 by Total",
         "size": 0,
         "title": "Top 10 Event Count by Application",
         "timeContext": {
@@ -625,7 +716,10 @@
         },
         "timeContextFromParameter": "TimeRange",
         "queryType": 0,
-        "resourceType": "microsoft.operationalinsights/workspaces"
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -639,7 +733,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where eventType_s has \"authentication\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| summarize SUCCESS = countif(outcome_result_s == \"SUCCESS\"), FAILURE = countif(outcome_result_s == \"FAILURE\"), Total = count() by User = actor_alternateId_s\r\n| top 10 by Total\r\n",
+        "query": "OktaSSO\r\n| mv-expand todynamic(target_s)\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where target_s.type == \"AppInstance\"\r\n| where eventType_s has \"authentication\"\r\n| where target_s.alternateId in ({ApplicationList}) or '*' in ({ApplicationList})\r\n| summarize SUCCESS = countif(outcome_result_s == \"SUCCESS\"), FAILURE = countif(outcome_result_s == \"FAILURE\"), Total = count() by User = actor_alternateId_s\r\n| top 10 by Total\r\n",
         "size": 0,
         "title": "Top 10 User Authentications",
         "timeContext": {
@@ -671,8 +765,12 @@
                 "palette": "coldHot"
               }
             }
-          ]
-        }
+          ],
+          "showExportToExcel": true
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -697,7 +795,7 @@
             "multiSelect": true,
             "quote": "'",
             "delimiter": ",",
-            "query": "Okta_CL\r\n| where actor_alternateId_s !in (\"system@okta.com\")\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| distinct authenticationContext_externalSessionId_s\r\n| sort by authenticationContext_externalSessionId_s asc",
+            "query": "OktaSSO\r\n| where actor_alternateId_s !in (\"system@okta.com\")\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| distinct authenticationContext_externalSessionId_s\r\n| sort by authenticationContext_externalSessionId_s asc",
             "value": [
               "value::all"
             ],
@@ -722,7 +820,7 @@
             "multiSelect": true,
             "quote": "'",
             "delimiter": ",",
-            "query": "Okta_CL\r\n| where actor_alternateId_s !in (\"system@okta.com\")\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| distinct actor_alternateId_s\r\n| sort by actor_alternateId_s asc",
+            "query": "OktaSSO\r\n| where actor_alternateId_s !in (\"system@okta.com\")\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| distinct actor_alternateId_s\r\n| sort by actor_alternateId_s asc",
             "value": [
               "value::all"
             ],
@@ -748,7 +846,7 @@
             "multiSelect": true,
             "quote": "'",
             "delimiter": ",",
-            "query": "Okta_CL\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| distinct eventType_s\r\n| sort by eventType_s asc",
+            "query": "OktaSSO\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| distinct eventType_s\r\n| sort by eventType_s asc",
             "value": [
               "user.session.start"
             ],
@@ -780,7 +878,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where authenticationContext_externalSessionId_s in ({SessionID})\r\n| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize count(eventType_s) by actor_alternateId_s, bin(column_ifexists('published_t', now()), {TimeRange:grain})",
+        "query": "OktaSSO\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where authenticationContext_externalSessionId_s in ({SessionID})\r\n| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize count(eventType_s) by actor_alternateId_s, bin(column_ifexists('published_t', now()), {TimeRange:grain})",
         "size": 0,
         "showAnnotations": true,
         "title": "User Events Timeline",
@@ -797,14 +895,18 @@
               "itemKey": "actor_alternateId_s",
               "sortOrder": 2
             }
-          ]
+          ],
+          "showExportToExcel": true
         },
         "sortBy": [
           {
             "itemKey": "actor_alternateId_s",
             "sortOrder": 2
           }
-        ]
+        ],
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -818,7 +920,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where authenticationContext_externalSessionId_s in ({SessionID})\r\n| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize count() by authenticationContext_externalSessionId_s, column_ifexists('published_t', now()), eventType_s, actor_alternateId_s\r\n| sort by authenticationContext_externalSessionId_s asc, column_ifexists('published_t', now()) asc",
+        "query": "OktaSSO\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| where authenticationContext_externalSessionId_s in ({SessionID})\r\n| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize count() by authenticationContext_externalSessionId_s, column_ifexists('published_t', now()), eventType_s, actor_alternateId_s\r\n| sort by authenticationContext_externalSessionId_s asc, column_ifexists('published_t', now()) asc",
         "size": 0,
         "title": "User Event Details",
         "timeContext": {
@@ -855,14 +957,18 @@
               "columnId": "count_",
               "label": "Total"
             }
-          ]
+          ],
+          "showExportToExcel": true
         },
         "sortBy": [
           {
             "itemKey": "actor_alternateId_s",
             "sortOrder": 2
           }
-        ]
+        ],
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -876,7 +982,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| where eventType_s has \"authentication\"\r\n| where authenticationContext_externalSessionId_s in ({SessionID})\r\n| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize SUCCESS = countif(outcome_result_s == \"SUCCESS\"), FAILURE = countif(outcome_result_s == \"FAILURE\"), Total = count() by actor_alternateId_s, tostring(target_s.alternateId)\r\n| sort by actor_alternateId_s asc, target_s_alternateId asc\r\n\r\n",
+        "query": "OktaSSO\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n| mv-expand todynamic(target_s)\r\n| where target_s.type == \"AppInstance\"\r\n| where eventType_s has \"authentication\"\r\n| where authenticationContext_externalSessionId_s in ({SessionID})\r\n| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize SUCCESS = countif(outcome_result_s == \"SUCCESS\"), FAILURE = countif(outcome_result_s == \"FAILURE\"), Total = count() by actor_alternateId_s, tostring(target_s.alternateId)\r\n| sort by actor_alternateId_s asc, target_s_alternateId asc\r\n\r\n",
         "size": 0,
         "title": "Application Authentications",
         "timeContext": {
@@ -927,9 +1033,13 @@
             {
               "columnId": "Total"
             }
-          ]
+          ],
+          "showExportToExcel": true
         },
-        "sortBy": []
+        "sortBy": [],
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",
@@ -943,7 +1053,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "Okta_CL\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n//| where authenticationContext_externalSessionId_s in ({SessionID})\r\n//| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n//| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize count(eventType_s) by \tCity = client_geographicalContext_city_s, actor_alternateId_s, Country = client_geographicalContext_country_s, latitude = client_geographicalContext_geolocation_lat_d, longitude = client_geographicalContext_geolocation_lon_d,  Results = outcome_result_s",
+        "query": "OktaSSO\r\n| where domain_s in ({Domain}) or '*' in ({Domain})\r\n//| where authenticationContext_externalSessionId_s in ({SessionID})\r\n//| extend actor_alternateId_s=replace_string(actor_alternateId_s,@'\\','')\r\n| where actor_alternateId_s in ({User}) or '*' in ({User})\r\n//| where eventType_s in ({EventTypes}) or '*' in ({EventTypes})\r\n| summarize count(eventType_s) by \tCity = client_geographicalContext_city_s, actor_alternateId_s, Country = client_geographicalContext_country_s, latitude = client_geographicalContext_geolocation_lat_d, longitude = client_geographicalContext_geolocation_lon_d,  Results = outcome_result_s",
         "size": 0,
         "title": "User Events by Geo-Location",
         "timeContext": {
@@ -989,7 +1099,10 @@
             "type": "heatmap",
             "heatmapPalette": "greenRed"
           }
-        }
+        },
+        "noDataMessage": "No data found for the selected time range and filters. Verify the data connector is enabled and data is flowing.",
+        "noDataMessageStyle": 3,
+        "showExportToExcel": true
       },
       "conditionalVisibility": {
         "parameterName": "selectedTab",

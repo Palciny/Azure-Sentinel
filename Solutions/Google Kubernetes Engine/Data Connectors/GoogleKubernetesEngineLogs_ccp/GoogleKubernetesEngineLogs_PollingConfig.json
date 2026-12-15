@@ -1,0 +1,29 @@
+[
+    {
+        "name": "GKEAuditLogs",
+        "apiVersion": "2024-09-01",
+        "type": "Microsoft.SecurityInsights/dataConnectors",
+        "kind": "GCP",
+        "location": "{{location}}",
+        "properties": {
+            "connectorDefinitionName": "GKECCPDefinition",
+            "dataType": "GKEAudit",
+            "dcrConfig": {
+                "streamName": "Custom-GKELogs",
+                "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+                "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+            },
+            "auth": {
+                "serviceAccountEmail": "{{GCPServiceAccountEmail}}",
+                "projectNumber": "{{GCPProjectNumber}}",
+                "workloadIdentityProviderId": "{{GCPWorkloadIdentityProviderId}}"
+            },
+            "request": {
+                "projectId": "{{GCPProjectId}}",
+                "subscriptionNames": [
+                    "{{GCPSubscriptionName}}"
+                ]
+            }
+        }
+    }
+]

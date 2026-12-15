@@ -1,0 +1,188 @@
+{
+    "name": "BoxEventsCCPDefinition",
+    "apiVersion": "2022-09-01-preview",
+    "type": "Microsoft.SecurityInsights/dataConnectorDefinitions",
+    "location": "{{location}}",
+    "kind": "Customizable",
+    "id": "BoxEventsCCPDefinition",
+    "properties": {
+        "connectorUiConfig": {
+            "id": "BoxEventsCCPDefinition",
+            "title": "Box Events (via Codeless Connector Framework)",
+            "publisher": "Microsoft",
+            "descriptionMarkdown": "The Box data connector provides the capability to ingest [Box enterprise's events](https://developer.box.com/guides/events/#admin-events) into Microsoft Sentinel using the Box REST API. Refer to [Box  documentation](https://developer.box.com/guides/events/enterprise-events/for-enterprise/) for more information.",
+            "graphQueriesTableName": "BoxEventsV2_CL",
+            "graphQueries": [
+                {
+                    "metricName": "Events received",
+                    "legend": "Box events received",
+                    "baseQuery": "{{graphQueriesTableName}}"
+                }
+            ],
+            "sampleQueries": [
+                {
+                    "description": "All Box events",
+                    "query": "BoxEvents\n| sort by TimeGenerated desc"
+                },
+                {
+                    "description": "Events by Box enterprise",
+                    "query": "BoxEventsV2_CL\n| extend EnterpriseId = tostring(column_ifexists('boxEnterpriseId', ''))\n| summarize Records = count(), LastEvent = max(TimeGenerated) by EnterpriseId"
+                }
+            ],
+            "dataTypes": [
+                {
+                    "name": "{{graphQueriesTableName}}",
+                    "lastDataReceivedQuery": "{{graphQueriesTableName}}\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                }
+            ],
+            "connectivityCriteria": [
+                {
+                    "type": "HasDataConnectors"
+                }
+            ],
+            "permissions": {
+                "resourceProvider": [
+                    {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                            "write": true,
+                            "read": true,
+                            "delete": true
+                        }
+                    }
+                ],
+                "customs": [
+                    {
+                        "name": "Box API credentials",
+                        "description": "Box API requires a Box App client ID and client secret to authenticate. [See the documentation to learn more about Client Credentials grant](https://developer.box.com/guides/authentication/client-credentials/client-credentials-setup/)"
+                    },
+                    {
+                        "name": "Box Enterprise ID",
+                        "description": "Box Enterprise ID is required to make the connection. See documentation to [find Enterprise ID](https://developer.box.com/platform/appendix/locating-values/)"
+                    }
+                ]
+            },
+            "instructionSteps": [
+                {
+                    "description": ">**NOTE:** This connector uses Codeless Connecor Platform (CCP) to connect to the Box REST API to pull logs into Microsoft Sentinel."
+                },
+                {
+                    "description": ">**NOTE:** This connector depends on a parser based on Kusto Function to work as expected [**BoxEvents**](https://aka.ms/sentinel-BoxDataConnector-parser) which is deployed with the Microsoft Sentinel Solution."
+                },
+                {
+                    "description": "**STEP 1 - Create Box Custom Application**\n\nSee documentation to [setup client credentials authentication](https://developer.box.com/guides/authentication/client-credentials/client-credentials-setup/)\n"
+                },
+                {
+                    "description": "**STEP 2 - Grab Client ID and Client Secret values**\n\nYou might need to setup 2FA to fetch the secret.\n"
+                },
+                {
+                    "description": "**STEP 3 - Grab Box Enterprise ID from Box Admin Console**\n\nSee documentation to [find Enterprise ID](https://developer.box.com/platform/appendix/locating-values/)\n"
+                },
+                {
+                    "description": "Add one connection per Box enterprise, using that enterprise's authorized application credentials and a unique connection name. Each connection collects events independently.",
+                    "instructions": [
+                        {
+                            "type": "DataConnectorsGrid",
+                            "parameters": {
+                                "mapping": [
+                                    {
+                                        "columnName": "Connection name",
+                                        "columnValue": "properties.addOnAttributes.friendlyName"
+                                    },
+                                    {
+                                        "columnName": "Box Enterprise ID",
+                                        "columnValue": "properties.addOnAttributes.boxEnterpriseId"
+                                    },
+                                    {
+                                        "columnName": "Token endpoint",
+                                        "columnValue": "properties.auth.tokenEndpoint"
+                                    },
+                                    {
+                                        "columnName": "DCR",
+                                        "columnValue": "properties.dcrConfig.dataCollectionRuleImmutableId"
+                                    }
+                                ],
+                                "menuItems": [
+                                    "DeleteConnector"
+                                ]
+                            }
+                        },
+                        {
+                            "type": "ContextPane",
+                            "parameters": {
+                                "isPrimary": true,
+                                "label": "Add connection",
+                                "title": "Connect a Box enterprise",
+                                "subtitle": "Collect Box enterprise events",
+                                "contextPaneType": "DataConnectorsContextPane",
+                                "instructionSteps": [
+                                    {
+                                        "title": "Connection settings",
+                                        "instructions": [
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "Connection name",
+                                                    "placeholder": "A unique name for this Box enterprise",
+                                                    "type": "text",
+                                                    "name": "friendlyName",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "Box Enterprise ID",
+                                                    "placeholder": "123456",
+                                                    "type": "text",
+                                                    "name": "boxEnterpriseId",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "Client ID",
+                                                    "placeholder": "Box App Client ID",
+                                                    "type": "text",
+                                                    "name": "clientId",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "Textbox",
+                                                "parameters": {
+                                                    "label": "Client Secret",
+                                                    "placeholder": "Box App Client Secret",
+                                                    "type": "password",
+                                                    "name": "clientSecret",
+                                                    "validations": {
+                                                        "required": true
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "title": "Connect to Box to start collecting event logs to Microsoft Sentinel"
+                },
+                {
+                    "title": "Existing connections and upgrades",
+                    "description": "Existing connections continue collecting without reconfiguration and can have blank connection-name and Enterprise ID columns. Identify them by the Enterprise ID in their token endpoint and their DCR. New connections populate boxEnterpriseId and friendlyName in BoxEventsV2_CL; historical events and existing pollers are not backfilled. Do not add an already-connected enterprise just to upgrade: parallel legacy and new pollers can ingest duplicate events. To intentionally replace a legacy connection, delete only its connector row before adding the replacement; this resets its polling position and can replay events. Do not delete the shared table, DCR, or endpoint. New connections are identified by Enterprise ID, so reconnecting the same enterprise uses the same poller even if its credentials or connection name change."
+                }
+            ]
+        }
+    }
+}

@@ -27,95 +27,105 @@
       "metadata": {
         "description": "Workspace name for Log Analytics where Microsoft Sentinel is setup"
       }
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().name]",
+      "metadata": {
+        "description": "resource group name where Microsoft Sentinel is setup"
+      }
+    },
+    "subscription": {
+      "type": "string",
+      "defaultValue": "[last(split(subscription().id, '/'))]",
+      "metadata": {
+        "description": "subscription id where Microsoft Sentinel is setup"
+      }
     }
   },
   "variables": {
-    "solutionId": "azuresentinel.azure-sentinel-solution-rapid7insightvm",
-    "_solutionId": "[variables('solutionId')]",
     "email": "support@microsoft.com",
     "_email": "[variables('email')]",
-    "workspaceResourceId": "[resourceId('microsoft.OperationalInsights/Workspaces', parameters('workspace'))]",
+    "_solutionName": "Rapid7InsightVM",
+    "_solutionVersion": "3.4.0",
+    "solutionId": "azuresentinel.azure-sentinel-solution-rapid7insightvm",
+    "_solutionId": "[variables('solutionId')]",
     "uiConfigId1": "InsightVMCloudAPI",
     "_uiConfigId1": "[variables('uiConfigId1')]",
     "dataConnectorContentId1": "InsightVMCloudAPI",
     "_dataConnectorContentId1": "[variables('dataConnectorContentId1')]",
     "dataConnectorId1": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
     "_dataConnectorId1": "[variables('dataConnectorId1')]",
-    "dataConnectorTemplateSpecName1": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentId1')))]",
+    "dataConnectorTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentId1'))))]",
     "dataConnectorVersion1": "1.0.0",
-    "parserVersion1": "1.0.0",
-    "parserContentId1": "InsightVMAssets-Parser",
-    "_parserContentId1": "[variables('parserContentId1')]",
-    "parserName1": "InsightVMAssets",
-    "_parserName1": "[concat(parameters('workspace'),'/',variables('parserName1'))]",
-    "parserId1": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName1'))]",
-    "_parserId1": "[variables('parserId1')]",
-    "parserTemplateSpecName1": "[concat(parameters('workspace'),'-pr-',uniquestring(variables('_parserContentId1')))]",
-    "parserVersion2": "1.0.0",
-    "parserContentId2": "InsightVMVulnerabilities-Parser",
-    "_parserContentId2": "[variables('parserContentId2')]",
-    "parserName2": "InsightVMVulnerabilities",
-    "_parserName2": "[concat(parameters('workspace'),'/',variables('parserName2'))]",
-    "parserId2": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName2'))]",
-    "_parserId2": "[variables('parserId2')]",
-    "parserTemplateSpecName2": "[concat(parameters('workspace'),'-pr-',uniquestring(variables('_parserContentId2')))]",
+    "_dataConnectorcontentProductId1": "[concat(take(variables('_solutionId'),50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentId1'),'-', variables('dataConnectorVersion1'))))]",
+    "workspaceResourceId": "[resourceId('microsoft.OperationalInsights/Workspaces', parameters('workspace'))]",
+    "dataConnectorCCPVersion": "3.4.0",
+    "_dataConnectorContentIdConnectorDefinition2": "Rapid7InsightVMConnector",
+    "dataConnectorTemplateNameConnectorDefinition2": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnectorDefinition2')))]",
+    "_dataConnectorContentIdConnections2": "Rapid7InsightVMConnectorConnections",
+    "dataConnectorTemplateNameConnections2": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnections2')))]",
+    "dataCollectionEndpointId2": "[concat('/subscriptions/',parameters('subscription'),'/resourceGroups/',parameters('resourceGroupName'),'/providers/Microsoft.Insights/dataCollectionEndpoints/',parameters('workspace'))]",
+    "blanks": "[replace('b', 'b', '')]",
+    "parserObject1": {
+      "_parserName1": "[concat(parameters('workspace'),'/','InsightVMAssets')]",
+      "_parserId1": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'InsightVMAssets')]",
+      "parserTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pr-',uniquestring('InsightVMAssets-Parser')))]",
+      "parserVersion1": "2.0.0",
+      "parserContentId1": "InsightVMAssets-Parser"
+    },
+    "parserObject2": {
+      "_parserName2": "[concat(parameters('workspace'),'/','InsightVMVulnerabilities')]",
+      "_parserId2": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'InsightVMVulnerabilities')]",
+      "parserTemplateSpecName2": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pr-',uniquestring('InsightVMVulnerabilities-Parser')))]",
+      "parserVersion2": "2.0.0",
+      "parserContentId2": "InsightVMVulnerabilities-Parser"
+    },
     "Rapid7InsightVMCloudAPIConnector": "Rapid7InsightVMCloudAPIConnector",
     "_Rapid7InsightVMCloudAPIConnector": "[variables('Rapid7InsightVMCloudAPIConnector')]",
+    "TemplateEmptyArray": "[json('[]')]",
     "playbookVersion1": "1.0",
     "playbookContentId1": "Rapid7InsightVMCloudAPIConnector",
     "_playbookContentId1": "[variables('playbookContentId1')]",
-    "playbookTemplateSpecName1": "[concat(parameters('workspace'),'-lc-',uniquestring(variables('_playbookContentId1')))]",
+    "playbookTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-lc-',uniquestring(variables('_playbookContentId1'))))]",
+    "_playbookcontentProductId1": "[concat(take(variables('_solutionId'),50),'-','lc','-', uniqueString(concat(variables('_solutionId'),'-','LogicAppsCustomConnector','-',variables('_playbookContentId1'),'-', variables('playbookVersion1'))))]",
     "Rapid7InsightVM-EnrichIncidentWithAssetInfo": "Rapid7InsightVM-EnrichIncidentWithAssetInfo",
     "_Rapid7InsightVM-EnrichIncidentWithAssetInfo": "[variables('Rapid7InsightVM-EnrichIncidentWithAssetInfo')]",
     "playbookVersion2": "1.0",
     "playbookContentId2": "Rapid7InsightVM-EnrichIncidentWithAssetInfo",
     "_playbookContentId2": "[variables('playbookContentId2')]",
     "playbookId2": "[resourceId('Microsoft.Logic/workflows', variables('playbookContentId2'))]",
-    "playbookTemplateSpecName2": "[concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId2')))]",
+    "playbookTemplateSpecName2": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId2'))))]",
+    "_playbookcontentProductId2": "[concat(take(variables('_solutionId'),50),'-','pl','-', uniqueString(concat(variables('_solutionId'),'-','Playbook','-',variables('_playbookContentId2'),'-', variables('playbookVersion2'))))]",
     "Rapid7InsightVM-EnrichVulnerabilityInfo": "Rapid7InsightVM-EnrichVulnerabilityInfo",
     "_Rapid7InsightVM-EnrichVulnerabilityInfo": "[variables('Rapid7InsightVM-EnrichVulnerabilityInfo')]",
     "playbookVersion3": "1.0",
     "playbookContentId3": "Rapid7InsightVM-EnrichVulnerabilityInfo",
     "_playbookContentId3": "[variables('playbookContentId3')]",
     "playbookId3": "[resourceId('Microsoft.Logic/workflows', variables('playbookContentId3'))]",
-    "playbookTemplateSpecName3": "[concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId3')))]",
+    "playbookTemplateSpecName3": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId3'))))]",
+    "_playbookcontentProductId3": "[concat(take(variables('_solutionId'),50),'-','pl','-', uniqueString(concat(variables('_solutionId'),'-','Playbook','-',variables('_playbookContentId3'),'-', variables('playbookVersion3'))))]",
     "Rapid7InsightVM-RunScan": "Rapid7InsightVM-RunScan",
     "_Rapid7InsightVM-RunScan": "[variables('Rapid7InsightVM-RunScan')]",
     "playbookVersion4": "1.0",
     "playbookContentId4": "Rapid7InsightVM-RunScan",
     "_playbookContentId4": "[variables('playbookContentId4')]",
     "playbookId4": "[resourceId('Microsoft.Logic/workflows', variables('playbookContentId4'))]",
-    "playbookTemplateSpecName4": "[concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId4')))]"
+    "playbookTemplateSpecName4": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId4'))))]",
+    "_playbookcontentProductId4": "[concat(take(variables('_solutionId'),50),'-','pl','-', uniqueString(concat(variables('_solutionId'),'-','Playbook','-',variables('_playbookContentId4'),'-', variables('playbookVersion4'))))]",
+    "_solutioncontentProductId": "[concat(take(variables('_solutionId'),50),'-','sl','-', uniqueString(concat(variables('_solutionId'),'-','Solution','-',variables('_solutionId'),'-', variables('_solutionVersion'))))]"
   },
   "resources": [
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('dataConnectorTemplateSpecName1')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "DataConnector"
-      },
-      "properties": {
-        "description": "Rapid7InsightVM data connector with template",
-        "displayName": "Rapid7InsightVM template"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('dataConnectorTemplateSpecName1'),'/',variables('dataConnectorVersion1'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "DataConnector"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('dataConnectorTemplateSpecName1'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "Rapid7InsightVM data connector with template version 2.0.2",
+        "description": "Rapid7InsightVM data connector with template version 3.4.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('dataConnectorVersion1')]",
@@ -131,7 +141,7 @@
               "properties": {
                 "connectorUiConfig": {
                   "id": "[variables('_uiConfigId1')]",
-                  "title": "Rapid7 Insight Platform Vulnerability Management Reports (using Azure Function)",
+                  "title": "Rapid7 Insight Platform Vulnerability Management Reports (using Azure Functions)",
                   "publisher": "Rapid7",
                   "descriptionMarkdown": "The [Rapid7 Insight VM](https://www.rapid7.com/products/insightvm/) Report data connector provides the capability to ingest Scan reports and vulnerability data into Microsoft Sentinel through the REST API from the  Rapid7 Insight platform (Managed in the cloud). Refer to [API documentation](https://docs.rapid7.com/insight/api-overview/) for more information. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
                   "additionalRequirementBanner": "This data connector depends on a parsers based on a Kusto Function to work as expected [**InsightVMAssets**](https://aka.ms/sentinel-InsightVMAssets-parser) and [**InsightVMVulnerabilities**](https://aka.ms/sentinel-InsightVMVulnerabilities-parser) which is deployed with the Microsoft Sentinel Solution.",
@@ -251,18 +261,40 @@
                       ]
                     },
                     {
-                      "description": "Use this method for automated deployment of the Rapid7 Insight Vulnerability Management Report data connector using an ARM Tempate.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-InsightVMCloudAPI-azuredeploy)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n> **NOTE:** Within the same resource group, you can't mix Windows and Linux apps in the same region. Select existing resource group without Windows apps in it or create new resource group.\n3. Enter the **InsightVMAPIKey**, choose **InsightVMCloudRegion** and deploy. \n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**. \n5. Click **Purchase** to deploy.",
-                      "title": "Option 1 - Azure Resource Manager (ARM) Template"
-                    },
-                    {
-                      "description": "Use the following step-by-step instructions to deploy the Rapid7 Insight Vulnerability Management Report data connector manually with Azure Functions (Deployment via Visual Studio Code).",
-                      "title": "Option 2 - Manual Deployment of Azure Functions"
-                    },
-                    {
-                      "description": "**1. Deploy a Function App**\n\n> **NOTE:** You will need to [prepare VS code](https://aka.ms/sentinel-InsightVMCloudAPI-functionapp) file. Extract archive to your local development computer.\n2. Start VS Code. Choose File in the main menu and select Open Folder.\n3. Select the top level folder from extracted files.\n4. Choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose the **Deploy to function app** button.\nIf you aren't already signed in, choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose **Sign in to Azure**\nIf you're already signed in, go to the next step.\n5. Provide the following information at the prompts:\n\n\ta. **Select folder:** Choose a folder from your workspace or browse to one that contains your function app.\n\n\tb. **Select Subscription:** Choose the subscription to use.\n\n\tc. Select **Create new Function App in Azure** (Don't choose the Advanced option)\n\n\td. **Enter a globally unique name for the function app:** Type a name that is valid in a URL path. The name you type is validated to make sure that it's unique in Azure Functions. (e.g. InsightVMXXXXX).\n\n\te. **Select a runtime:** Choose Python 3.8.\n\n\tf. Select a location for new resources. For better performance and lower costs choose the same [region](https://azure.microsoft.com/regions/) where Microsoft Sentinel is located.\n\n6. Deployment will begin. A notification is displayed after your function app is created and the deployment package is applied.\n7. Go to Azure Portal for the Function App configuration."
-                    },
-                    {
-                      "description": "**2. Configure the Function App**\n\n1. In the Function App, select the Function App Name and select **Configuration**.\n2. In the **Application settings** tab, select ** New application setting**.\n3. Add each of the following application settings individually, with their respective string values (case-sensitive):  \n\t\tInsightVMAPIKey\n\t\tInsightVMCloudRegion\n\t\tWorkspaceID\n\t\tWorkspaceKey\n\t\tlogAnalyticsUri (optional)\n> - Use logAnalyticsUri to override the log analytics API endpoint for dedicated cloud. For example, for public cloud, leave the value empty; for Azure GovUS cloud environment, specify the value in the following format: `https://<CustomerId>.ods.opinsights.azure.us`.\n3. Once all application settings have been entered, click **Save**."
+                      "instructions": [
+                        {
+                          "parameters": {
+                            "instructionSteps": [
+                              {
+                                "title": "Option 1 - Azure Resource Manager (ARM) Template",
+                                "description": "Use this method for automated deployment of the Rapid7 Insight Vulnerability Management Report data connector using an ARM Tempate.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-InsightVMCloudAPI-azuredeploy)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n> **NOTE:** Within the same resource group, you can't mix Windows and Linux apps in the same region. Select existing resource group without Windows apps in it or create new resource group.\n3. Enter the **InsightVMAPIKey**, choose **InsightVMCloudRegion** and deploy. \n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**. \n5. Click **Purchase** to deploy."
+                              },
+                              {
+                                "title": "Option 2 - Manual Deployment of Azure Functions",
+                                "description": "Use the following step-by-step instructions to deploy the Rapid7 Insight Vulnerability Management Report data connector manually with Azure Functions (Deployment via Visual Studio Code).",
+                                "instructions": [
+                                  {
+                                    "parameters": {
+                                      "instructionSteps": [
+                                        {
+                                          "title": "Step 1 - Deploy a Function App",
+                                          "description": "1. Download the [Azure Function App](https://github.com/Azure/Azure-Sentinel/raw/master/Solutions/Rapid7InsightVM/Data%20Connectors/InsightVMCloudAPISentinelConn.zip) file. Extract archive to your local development computer.\n2. Follow the [function app manual deployment instructions](https://github.com/Azure/Azure-Sentinel/blob/master/DataConnectors/AzureFunctionsManualDeployment.md#function-app-manual-deployment-instructions) to deploy the Azure Functions app using VSCode.\n3. After successful deployment of the function app, follow next steps for configuring it."
+                                        },
+                                        {
+                                          "title": "Step 2 - Configure the Function App",
+                                          "description": "1. Go to Azure Portal for the Function App configuration.\n2. In the Function App, select the Function App Name and select **Configuration**.\n2. In the **Application settings** tab, select **New application setting**.\n3. Add each of the following application settings individually, with their respective string values (case-sensitive):  \n\t\tInsightVMAPIKey\n\t\tInsightVMCloudRegion\n\t\tWorkspaceID\n\t\tWorkspaceKey\n\t\tlogAnalyticsUri (optional)\n> - Use logAnalyticsUri to override the log analytics API endpoint for dedicated cloud. For example, for public cloud, leave the value empty; for Azure GovUS cloud environment, specify the value in the following format: `https://<CustomerId>.ods.opinsights.azure.us`.\n3. Once all application settings have been entered, click **Save**."
+                                        }
+                                      ]
+                                    },
+                                    "type": "InstructionStepsGroup"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "type": "InstructionStepsGroup"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -270,7 +302,7 @@
             },
             {
               "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
-              "apiVersion": "2022-01-01-preview",
+              "apiVersion": "2023-04-01-preview",
               "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', last(split(variables('_dataConnectorId1'),'/'))))]",
               "properties": {
                 "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
@@ -295,12 +327,23 @@
               }
             }
           ]
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_dataConnectorContentId1')]",
+        "contentKind": "DataConnector",
+        "displayName": "Rapid7 Insight Platform Vulnerability Management Reports (using Azure Functions)",
+        "contentProductId": "[variables('_dataConnectorcontentProductId1')]",
+        "id": "[variables('_dataConnectorcontentProductId1')]",
+        "version": "[variables('dataConnectorVersion1')]"
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
-      "apiVersion": "2022-01-01-preview",
+      "apiVersion": "2023-04-01-preview",
       "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', last(split(variables('_dataConnectorId1'),'/'))))]",
       "dependsOn": [
         "[variables('_dataConnectorId1')]"
@@ -336,7 +379,7 @@
       "kind": "GenericUI",
       "properties": {
         "connectorUiConfig": {
-          "title": "Rapid7 Insight Platform Vulnerability Management Reports (using Azure Function)",
+          "title": "Rapid7 Insight Platform Vulnerability Management Reports (using Azure Functions)",
           "publisher": "Rapid7",
           "descriptionMarkdown": "The [Rapid7 Insight VM](https://www.rapid7.com/products/insightvm/) Report data connector provides the capability to ingest Scan reports and vulnerability data into Microsoft Sentinel through the REST API from the  Rapid7 Insight platform (Managed in the cloud). Refer to [API documentation](https://docs.rapid7.com/insight/api-overview/) for more information. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
           "graphQueries": [
@@ -455,18 +498,40 @@
               ]
             },
             {
-              "description": "Use this method for automated deployment of the Rapid7 Insight Vulnerability Management Report data connector using an ARM Tempate.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-InsightVMCloudAPI-azuredeploy)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n> **NOTE:** Within the same resource group, you can't mix Windows and Linux apps in the same region. Select existing resource group without Windows apps in it or create new resource group.\n3. Enter the **InsightVMAPIKey**, choose **InsightVMCloudRegion** and deploy. \n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**. \n5. Click **Purchase** to deploy.",
-              "title": "Option 1 - Azure Resource Manager (ARM) Template"
-            },
-            {
-              "description": "Use the following step-by-step instructions to deploy the Rapid7 Insight Vulnerability Management Report data connector manually with Azure Functions (Deployment via Visual Studio Code).",
-              "title": "Option 2 - Manual Deployment of Azure Functions"
-            },
-            {
-              "description": "**1. Deploy a Function App**\n\n> **NOTE:** You will need to [prepare VS code](https://aka.ms/sentinel-InsightVMCloudAPI-functionapp) file. Extract archive to your local development computer.\n2. Start VS Code. Choose File in the main menu and select Open Folder.\n3. Select the top level folder from extracted files.\n4. Choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose the **Deploy to function app** button.\nIf you aren't already signed in, choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose **Sign in to Azure**\nIf you're already signed in, go to the next step.\n5. Provide the following information at the prompts:\n\n\ta. **Select folder:** Choose a folder from your workspace or browse to one that contains your function app.\n\n\tb. **Select Subscription:** Choose the subscription to use.\n\n\tc. Select **Create new Function App in Azure** (Don't choose the Advanced option)\n\n\td. **Enter a globally unique name for the function app:** Type a name that is valid in a URL path. The name you type is validated to make sure that it's unique in Azure Functions. (e.g. InsightVMXXXXX).\n\n\te. **Select a runtime:** Choose Python 3.8.\n\n\tf. Select a location for new resources. For better performance and lower costs choose the same [region](https://azure.microsoft.com/regions/) where Microsoft Sentinel is located.\n\n6. Deployment will begin. A notification is displayed after your function app is created and the deployment package is applied.\n7. Go to Azure Portal for the Function App configuration."
-            },
-            {
-              "description": "**2. Configure the Function App**\n\n1. In the Function App, select the Function App Name and select **Configuration**.\n2. In the **Application settings** tab, select ** New application setting**.\n3. Add each of the following application settings individually, with their respective string values (case-sensitive):  \n\t\tInsightVMAPIKey\n\t\tInsightVMCloudRegion\n\t\tWorkspaceID\n\t\tWorkspaceKey\n\t\tlogAnalyticsUri (optional)\n> - Use logAnalyticsUri to override the log analytics API endpoint for dedicated cloud. For example, for public cloud, leave the value empty; for Azure GovUS cloud environment, specify the value in the following format: `https://<CustomerId>.ods.opinsights.azure.us`.\n3. Once all application settings have been entered, click **Save**."
+              "instructions": [
+                {
+                  "parameters": {
+                    "instructionSteps": [
+                      {
+                        "title": "Option 1 - Azure Resource Manager (ARM) Template",
+                        "description": "Use this method for automated deployment of the Rapid7 Insight Vulnerability Management Report data connector using an ARM Tempate.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-InsightVMCloudAPI-azuredeploy)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n> **NOTE:** Within the same resource group, you can't mix Windows and Linux apps in the same region. Select existing resource group without Windows apps in it or create new resource group.\n3. Enter the **InsightVMAPIKey**, choose **InsightVMCloudRegion** and deploy. \n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**. \n5. Click **Purchase** to deploy."
+                      },
+                      {
+                        "title": "Option 2 - Manual Deployment of Azure Functions",
+                        "description": "Use the following step-by-step instructions to deploy the Rapid7 Insight Vulnerability Management Report data connector manually with Azure Functions (Deployment via Visual Studio Code).",
+                        "instructions": [
+                          {
+                            "parameters": {
+                              "instructionSteps": [
+                                {
+                                  "title": "Step 1 - Deploy a Function App",
+                                  "description": "1. Download the [Azure Function App](https://github.com/Azure/Azure-Sentinel/raw/master/Solutions/Rapid7InsightVM/Data%20Connectors/InsightVMCloudAPISentinelConn.zip) file. Extract archive to your local development computer.\n2. Follow the [function app manual deployment instructions](https://github.com/Azure/Azure-Sentinel/blob/master/DataConnectors/AzureFunctionsManualDeployment.md#function-app-manual-deployment-instructions) to deploy the Azure Functions app using VSCode.\n3. After successful deployment of the function app, follow next steps for configuring it."
+                                },
+                                {
+                                  "title": "Step 2 - Configure the Function App",
+                                  "description": "1. Go to Azure Portal for the Function App configuration.\n2. In the Function App, select the Function App Name and select **Configuration**.\n2. In the **Application settings** tab, select **New application setting**.\n3. Add each of the following application settings individually, with their respective string values (case-sensitive):  \n\t\tInsightVMAPIKey\n\t\tInsightVMCloudRegion\n\t\tWorkspaceID\n\t\tWorkspaceKey\n\t\tlogAnalyticsUri (optional)\n> - Use logAnalyticsUri to override the log analytics API endpoint for dedicated cloud. For example, for public cloud, leave the value empty; for Azure GovUS cloud environment, specify the value in the following format: `https://<CustomerId>.ods.opinsights.azure.us`.\n3. Once all application settings have been entered, click **Save**."
+                                }
+                              ]
+                            },
+                            "type": "InstructionStepsGroup"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "type": "InstructionStepsGroup"
+                }
+              ]
             }
           ],
           "id": "[variables('_uiConfigId1')]",
@@ -475,55 +540,903 @@
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
-      "name": "[variables('parserTemplateSpecName1')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnectorDefinition2'), variables('dataConnectorCCPVersion'))]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Parser"
-      },
-      "properties": {
-        "description": "InsightVMAssets Data Parser with template",
-        "displayName": "InsightVMAssets Data Parser template"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('parserTemplateSpecName1'),'/',variables('parserVersion1'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Parser"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('parserTemplateSpecName1'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "InsightVMAssets Data Parser with template version 2.0.2",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition2')]",
+        "displayName": "Rapid7 Insight Platform Vulnerability Management Reports (via Codeless Connector Framework)",
+        "contentKind": "DataConnector",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
-          "contentVersion": "[variables('parserVersion1')]",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
           "parameters": {},
           "variables": {},
           "resources": [
             {
-              "name": "[variables('_parserName1')]",
-              "apiVersion": "2020-08-01",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition2'))]",
+              "apiVersion": "2022-09-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+              "location": "[parameters('workspace-location')]",
+              "kind": "Customizable",
+              "properties": {
+                "connectorUiConfig": {
+                  "id": "Rapid7InsightVMConnector",
+                  "title": "Rapid7 Insight Platform Vulnerability Management Reports (via Codeless Connector Framework)",
+                  "publisher": "Microsoft",
+                  "descriptionMarkdown": "The [Rapid7 Insight VM](https://www.rapid7.com/products/insightvm/) Report data connector provides the capability to ingest Scan reports and vulnerability data into Microsoft Sentinel through the REST API from the Rapid7 Insight platform (Managed in the cloud). Refer to [API documentation](https://docs.rapid7.com/insight/api-overview/) for more information. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
+                  "graphQueries": [
+                    {
+                      "metricName": "Total assets received",
+                      "legend": "Rapid7InsightVMCloudAssets",
+                      "baseQuery": "Rapid7InsightVMCloudAssets"
+                    },
+                    {
+                      "metricName": "Total vulnerabilities received",
+                      "legend": "Rapid7InsightVMCloudVulnerabilities",
+                      "baseQuery": "Rapid7InsightVMCloudVulnerabilities"
+                    }
+                  ],
+                  "sampleQueries": [
+                    {
+                      "description": "Insight VM Report Events - Assets information",
+                      "query": "Rapid7InsightVMCloudAssets\n | sort by TimeGenerated desc"
+                    },
+                    {
+                      "description": "Insight VM Report Events - Vulnerabilities information",
+                      "query": "Rapid7InsightVMCloudVulnerabilities\n | sort by TimeGenerated desc"
+                    }
+                  ],
+                  "dataTypes": [
+                    {
+                      "name": "Rapid7InsightVMCloudAssets",
+                      "lastDataReceivedQuery": "Rapid7InsightVMCloudAssets\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    },
+                    {
+                      "name": "Rapid7InsightVMCloudVulnerabilities",
+                      "lastDataReceivedQuery": "Rapid7InsightVMCloudVulnerabilities\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    }
+                  ],
+                  "connectivityCriteria": [
+                    {
+                      "type": "HasDataConnectors"
+                    }
+                  ],
+                  "availability": {
+                    "isPreview": false,
+                    "status": 1
+                  },
+                  "permissions": {
+                    "resourceProvider": [
+                      {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                          "write": true,
+                          "read": true,
+                          "delete": true,
+                          "action": false
+                        }
+                      },
+                      {
+                        "provider": "Microsoft.OperationalInsights/workspaces/sharedKeys",
+                        "permissionsDisplayText": "read permissions to shared keys for the workspace are required. [See the documentation to learn more about workspace keys](https://docs.microsoft.com/azure/azure-monitor/platform/agent-windows#obtain-workspace-id-and-key).",
+                        "providerDisplayName": "Keys",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                          "read": true
+                        }
+                      }
+                    ],
+                    "customs": [
+                      {
+                        "name": "REST API Credentials",
+                        "description": "**InsightVMAPIKey** is required for REST API. [See the documentation to learn more about API](https://docs.rapid7.com/insight/api-overview/). Check all [requirements and follow the instructions](https://docs.rapid7.com/insight/managing-platform-api-keys/) for obtaining credentials"
+                      }
+                    ]
+                  },
+                  "instructionSteps": [
+                    {
+                      "title": "",
+                      "description": "Follow the instructions to configure the Rapid7 InsightVM connector.",
+                      "instructions": [
+                        {
+                          "type": "InfoMessage",
+                          "parameters": {
+                            "text": "**Note:** This data connector depends on a parsers based on a Kusto Function to work as expected **[InsightVMAssets](https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Rapid7InsightVM/Parsers/InsightVMAssets.yaml)** and **[InsightVMVulnerabilities](https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Rapid7InsightVM/Parsers/InsightVMVulnerabilities.yaml)** which is deployed with the Microsoft Sentinel Solution."
+                          }
+                        },
+                        {
+                          "type": "MessageBar",
+                          "parameters": {
+                            "text": "**Important:** The Rapid7 v4 API endpoint may not consistently return all expected logs. To improve results, set the query window with an appropriate buffer beyond your scan interval. For example, if scans run every 60 minutes, set the query window to 75 minutes. The optimal buffer depends on your environment and should be adjusted as needed. We are actively working with the Rapid7 support team to address this API reliability issue.",
+                            "type": "warning"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Existing connections",
+                      "instructions": [
+                        {
+                          "type": "Markdown",
+                          "parameters": {
+                            "content": "This connector now supports multiple instances. Existing pollers continue running but may not appear in the grid. We recommend disconnecting the old version and connect this new version for proper operation. Verify ingestion by querying the `Rapid7InsightVMCloudAssets` and `Rapid7InsightVMCloudVulnerabilities` tables in Log Analytics."
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "title": "Rapid7 Insight VM connections",
+                      "description": "Add a connection for each Rapid7 instance or account. Each connection has an Assets and a Vulnerabilities row. To remove a whole connection, select both of its rows and delete them. Deleting a row removes only that poller.",
+                      "instructions": [
+                        {
+                          "type": "DataConnectorsGrid",
+                          "parameters": {
+                            "mapping": [
+                              {
+                                "columnName": "Connection Alias",
+                                "columnValue": "properties.addOnAttributes.friendlyName"
+                              },
+                              {
+                                "columnName": "Region",
+                                "columnValue": "properties.addOnAttributes.region"
+                              },
+                              {
+                                "columnName": "Data Type",
+                                "columnValue": "properties.dataType"
+                              },
+                              {
+                                "columnName": "API Endpoint",
+                                "columnValue": "properties.request.apiEndpoint"
+                              }
+                            ],
+                            "menuItems": [
+                              "DeleteConnector"
+                            ],
+                            "isMultiSelect": true
+                          }
+                        },
+                        {
+                          "type": "ContextPane",
+                          "parameters": {
+                            "isPrimary": true,
+                            "label": "Add Connection",
+                            "title": "Add Rapid7 Insight VM connection",
+                            "subtitle": "Configure a new connection",
+                            "contextPaneType": "DataConnectorsContextPane",
+                            "instructionSteps": [
+                              {
+                                "title": "Connection settings",
+                                "description": "Provide the connection parameters for this data source.",
+                                "instructions": [
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Connection Alias",
+                                      "placeholder": "Enter a unique alias for this connection",
+                                      "type": "text",
+                                      "name": "friendlyName",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "InfoMessage",
+                                    "parameters": {
+                                      "text": "Use a different alias for each independent connection, even in the same region. Reusing an alias does not create a separate connection and is not a supported way to modify existing pollers.",
+                                      "visible": true,
+                                      "inline": true
+                                    }
+                                  },
+                                  {
+                                    "type": "Markdown",
+                                    "parameters": {
+                                      "content": "[Follow the instructions](https://docs.rapid7.com/insight/managing-platform-api-keys/) to obtain the credentials. \n 1. In Rapid7 InsightVM, generate an **API Key**. \n 2. Note your **Region** and **API Key**."
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Region",
+                                      "placeholder": "us, eu, etc.",
+                                      "type": "text",
+                                      "name": "region",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "API Key",
+                                      "placeholder": "API Key",
+                                      "type": "password",
+                                      "name": "ApiKey",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Dropdown",
+                                    "parameters": {
+                                      "label": "Query window (minutes)",
+                                      "name": "queryWindow",
+                                      "options": [
+                                        {
+                                          "key": "15",
+                                          "text": "15 mins"
+                                        },
+                                        {
+                                          "key": "40",
+                                          "text": "40 mins"
+                                        },
+                                        {
+                                          "key": "75",
+                                          "text": "1 hour + 15 mins"
+                                        },
+                                        {
+                                          "key": "1455",
+                                          "text": "24 hours + 15 mins"
+                                        }
+                                      ],
+                                      "placeholder": "Select query window",
+                                      "required": true
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition2')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition2'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnectorDefinition2')]",
+                "kind": "DataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                },
+                "dependencies": {
+                  "criteria": [
+                    {
+                      "version": "[variables('dataConnectorCCPVersion')]",
+                      "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+                      "kind": "ResourcesDataConnector"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Rapid7InsightVMDCR",
+              "apiVersion": "2022-06-01",
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "location": "[parameters('workspace-location')]",
+              "kind": "[variables('blanks')]",
+              "properties": {
+                "dataCollectionEndpointId": "[variables('dataCollectionEndpointId2')]",
+                "destinations": {
+                  "logAnalytics": [
+                    {
+                      "workspaceResourceId": "[variables('workspaceResourceId')]",
+                      "name": "clv2ws1"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "Microsoft-SentinelRapid7InsightVMCloudAssets"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ]
+                  },
+                  {
+                    "streams": [
+                      "Microsoft-SentinelRapid7InsightVMCloudVulnerabilities"
+                    ],
+                    "destinations": [
+                      "clv2ws1"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentIdConnectorDefinition2'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition2'))]",
+      "apiVersion": "2022-09-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+      "location": "[parameters('workspace-location')]",
+      "kind": "Customizable",
+      "properties": {
+        "connectorUiConfig": {
+          "id": "Rapid7InsightVMConnector",
+          "title": "Rapid7 Insight Platform Vulnerability Management Reports (via Codeless Connector Framework)",
+          "publisher": "Microsoft",
+          "descriptionMarkdown": "The [Rapid7 Insight VM](https://www.rapid7.com/products/insightvm/) Report data connector provides the capability to ingest Scan reports and vulnerability data into Microsoft Sentinel through the REST API from the Rapid7 Insight platform (Managed in the cloud). Refer to [API documentation](https://docs.rapid7.com/insight/api-overview/) for more information. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
+          "graphQueries": [
+            {
+              "metricName": "Total assets received",
+              "legend": "Rapid7InsightVMCloudAssets",
+              "baseQuery": "Rapid7InsightVMCloudAssets"
+            },
+            {
+              "metricName": "Total vulnerabilities received",
+              "legend": "Rapid7InsightVMCloudVulnerabilities",
+              "baseQuery": "Rapid7InsightVMCloudVulnerabilities"
+            }
+          ],
+          "sampleQueries": [
+            {
+              "description": "Insight VM Report Events - Assets information",
+              "query": "Rapid7InsightVMCloudAssets\n | sort by TimeGenerated desc"
+            },
+            {
+              "description": "Insight VM Report Events - Vulnerabilities information",
+              "query": "Rapid7InsightVMCloudVulnerabilities\n | sort by TimeGenerated desc"
+            }
+          ],
+          "dataTypes": [
+            {
+              "name": "Rapid7InsightVMCloudAssets",
+              "lastDataReceivedQuery": "Rapid7InsightVMCloudAssets\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            },
+            {
+              "name": "Rapid7InsightVMCloudVulnerabilities",
+              "lastDataReceivedQuery": "Rapid7InsightVMCloudVulnerabilities\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            }
+          ],
+          "connectivityCriteria": [
+            {
+              "type": "HasDataConnectors"
+            }
+          ],
+          "availability": {
+            "isPreview": false,
+            "status": 1
+          },
+          "permissions": {
+            "resourceProvider": [
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces",
+                "permissionsDisplayText": "Read and Write permissions are required.",
+                "providerDisplayName": "Workspace",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "write": true,
+                  "read": true,
+                  "delete": true,
+                  "action": false
+                }
+              },
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces/sharedKeys",
+                "permissionsDisplayText": "read permissions to shared keys for the workspace are required. [See the documentation to learn more about workspace keys](https://docs.microsoft.com/azure/azure-monitor/platform/agent-windows#obtain-workspace-id-and-key).",
+                "providerDisplayName": "Keys",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "read": true
+                }
+              }
+            ],
+            "customs": [
+              {
+                "name": "REST API Credentials",
+                "description": "**InsightVMAPIKey** is required for REST API. [See the documentation to learn more about API](https://docs.rapid7.com/insight/api-overview/). Check all [requirements and follow the instructions](https://docs.rapid7.com/insight/managing-platform-api-keys/) for obtaining credentials"
+              }
+            ]
+          },
+          "instructionSteps": [
+            {
+              "title": "",
+              "description": "Follow the instructions to configure the Rapid7 InsightVM connector.",
+              "instructions": [
+                {
+                  "type": "InfoMessage",
+                  "parameters": {
+                    "text": "**Note:** This data connector depends on a parsers based on a Kusto Function to work as expected **[InsightVMAssets](https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Rapid7InsightVM/Parsers/InsightVMAssets.yaml)** and **[InsightVMVulnerabilities](https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Solutions/Rapid7InsightVM/Parsers/InsightVMVulnerabilities.yaml)** which is deployed with the Microsoft Sentinel Solution."
+                  }
+                },
+                {
+                  "type": "MessageBar",
+                  "parameters": {
+                    "text": "**Important:** The Rapid7 v4 API endpoint may not consistently return all expected logs. To improve results, set the query window with an appropriate buffer beyond your scan interval. For example, if scans run every 60 minutes, set the query window to 75 minutes. The optimal buffer depends on your environment and should be adjusted as needed. We are actively working with the Rapid7 support team to address this API reliability issue.",
+                    "type": "warning"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Existing connections",
+              "instructions": [
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "This connector now supports multiple instances. Existing pollers continue running but may not appear in the grid. We recommend disconnecting the old version and connect this new version for proper operation. Verify ingestion by querying the `Rapid7InsightVMCloudAssets` and `Rapid7InsightVMCloudVulnerabilities` tables in Log Analytics."
+                  }
+                }
+              ]
+            },
+            {
+              "title": "Rapid7 Insight VM connections",
+              "description": "Add a connection for each Rapid7 instance or account. Each connection has an Assets and a Vulnerabilities row. To remove a whole connection, select both of its rows and delete them. Deleting a row removes only that poller.",
+              "instructions": [
+                {
+                  "type": "DataConnectorsGrid",
+                  "parameters": {
+                    "mapping": [
+                      {
+                        "columnName": "Connection Alias",
+                        "columnValue": "properties.addOnAttributes.friendlyName"
+                      },
+                      {
+                        "columnName": "Region",
+                        "columnValue": "properties.addOnAttributes.region"
+                      },
+                      {
+                        "columnName": "Data Type",
+                        "columnValue": "properties.dataType"
+                      },
+                      {
+                        "columnName": "API Endpoint",
+                        "columnValue": "properties.request.apiEndpoint"
+                      }
+                    ],
+                    "menuItems": [
+                      "DeleteConnector"
+                    ],
+                    "isMultiSelect": true
+                  }
+                },
+                {
+                  "type": "ContextPane",
+                  "parameters": {
+                    "isPrimary": true,
+                    "label": "Add Connection",
+                    "title": "Add Rapid7 Insight VM connection",
+                    "subtitle": "Configure a new connection",
+                    "contextPaneType": "DataConnectorsContextPane",
+                    "instructionSteps": [
+                      {
+                        "title": "Connection settings",
+                        "description": "Provide the connection parameters for this data source.",
+                        "instructions": [
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Connection Alias",
+                              "placeholder": "Enter a unique alias for this connection",
+                              "type": "text",
+                              "name": "friendlyName",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "InfoMessage",
+                            "parameters": {
+                              "text": "Use a different alias for each independent connection, even in the same region. Reusing an alias does not create a separate connection and is not a supported way to modify existing pollers.",
+                              "visible": true,
+                              "inline": true
+                            }
+                          },
+                          {
+                            "type": "Markdown",
+                            "parameters": {
+                              "content": "[Follow the instructions](https://docs.rapid7.com/insight/managing-platform-api-keys/) to obtain the credentials. \n 1. In Rapid7 InsightVM, generate an **API Key**. \n 2. Note your **Region** and **API Key**."
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Region",
+                              "placeholder": "us, eu, etc.",
+                              "type": "text",
+                              "name": "region",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "API Key",
+                              "placeholder": "API Key",
+                              "type": "password",
+                              "name": "ApiKey",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Dropdown",
+                            "parameters": {
+                              "label": "Query window (minutes)",
+                              "name": "queryWindow",
+                              "options": [
+                                {
+                                  "key": "15",
+                                  "text": "15 mins"
+                                },
+                                {
+                                  "key": "40",
+                                  "text": "40 mins"
+                                },
+                                {
+                                  "key": "75",
+                                  "text": "1 hour + 15 mins"
+                                },
+                                {
+                                  "key": "1455",
+                                  "text": "24 hours + 15 mins"
+                                }
+                              ],
+                              "placeholder": "Select query window",
+                              "required": true
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition2')))]",
+      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "properties": {
+        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition2'))]",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition2')]",
+        "kind": "DataConnector",
+        "version": "[variables('dataConnectorCCPVersion')]",
+        "source": {
+          "sourceId": "[variables('_solutionId')]",
+          "name": "[variables('_solutionName')]",
+          "kind": "Solution"
+        },
+        "author": {
+          "name": "Microsoft",
+          "email": "[variables('_email')]"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        },
+        "dependencies": {
+          "criteria": [
+            {
+              "version": "[variables('dataConnectorCCPVersion')]",
+              "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+              "kind": "ResourcesDataConnector"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnections2'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+        "displayName": "Rapid7 Insight Platform Vulnerability Management Reports (via Codeless Connector Framework)",
+        "contentKind": "ResourcesDataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {
+            "guidValue": {
+              "defaultValue": "[[newGuid()]",
+              "type": "securestring"
+            },
+            "innerWorkspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "connectorDefinitionName": {
+              "defaultValue": "Rapid7 Insight Platform Vulnerability Management Reports (via Codeless Connector Framework)",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "workspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "dcrConfig": {
+              "defaultValue": {
+                "dataCollectionEndpoint": "data collection Endpoint",
+                "dataCollectionRuleImmutableId": "data collection rule immutableId"
+              },
+              "type": "object"
+            },
+            "friendlyName": {
+              "defaultValue": "friendlyName",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "region": {
+              "defaultValue": "region",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "ApiKey": {
+              "defaultValue": "ApiKey",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "queryWindow": {
+              "defaultValue": ["15"],
+              "type": "array"
+            }
+          },
+          "variables": {
+            "_dataConnectorContentIdConnections2": "[variables('_dataConnectorContentIdConnections2')]"
+          },
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnections2')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentIdConnections2'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+                "kind": "ResourcesDataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                }
+              }
+            },
+            {
+              "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/','Rapid7InsightVMCloudAssets' , uniqueString(parameters('friendlyName')) )]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('ApiKey')]",
+                  "ApiKeyName": "X-Api-Key",
+                  "IsApiKeyInPostPayload": false
+                },
+                "request": {
+                  "apiEndpoint": "[[concat('https://',parameters('region'),'.api.insight.rapid7.com/vm/v4/integration/assets?api-version=2016-04-01&includeSame=true&includeUniqueIdentifiers=true')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": "[[int(parameters('queryWindow')[0])]",
+                  "queryTimeFormat": "yyyy-MM-ddTHH:mm:ssZ",
+                  "retryCount": 4,
+                  "timeoutInSeconds": 30,
+                  "isPostPayloadJson": true,
+                  "headers": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                  },
+                  "queryParametersTemplate": "{\"asset\": \"last_scan_end > {_QueryWindowStartTime}\"}"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.data[*]"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "LinkHeader",
+                  "linkHeaderTokenJsonPath": "$.links[?(@.rel=='next')].href",
+                  "pageSize": 100,
+                  "pageSizeParameterName": "size"
+                },
+                "connectorDefinitionName": "Rapid7InsightVMConnector",
+                "dataType": "Rapid7InsightVMCloudAssets",
+                "dcrConfig": {
+                  "streamName": "SENTINEL_RAPID7INSIGHTVMCLOUDASSETS",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]",
+                  "region": "[[parameters('region')]"
+                }
+              }
+            },
+            {
+              "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/','Rapid7InsightVMCloudVulnerabilities' , uniqueString(parameters('friendlyName')) )]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('ApiKey')]",
+                  "ApiKeyName": "X-Api-Key",
+                  "IsApiKeyInPostPayload": false
+                },
+                "request": {
+                  "apiEndpoint": "[[concat('https://',parameters('region'),'.api.insight.rapid7.com/vm/v4/integration/assets?api-version=2016-04-01&includeSame=true&includeUniqueIdentifiers=true')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": "[[int(parameters('queryWindow')[0])]",
+                  "queryTimeFormat": "yyyy-MM-ddTHH:mm:ssZ",
+                  "retryCount": 4,
+                  "timeoutInSeconds": 30,
+                  "isPostPayloadJson": true,
+                  "headers": {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                  },
+                  "queryParametersTemplate": "{\"asset\": \"last_scan_end > {_QueryWindowStartTime}\"}"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$.data[*].same[*]"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "LinkHeader",
+                  "linkHeaderTokenJsonPath": "$.links[?(@.rel=='next')].href",
+                  "pageSize": 100,
+                  "pageSizeParameterName": "size"
+                },
+                "stepInfo": {
+                  "stepType": "Nested",
+                  "nextSteps": [
+                    {
+                      "stepId": "step1",
+                      "stepPlaceholdersParsingKql": "source | project res = parse_json(data) | project idPlaceholder = res.vulnerability_id"
+                    }
+                  ]
+                },
+                "stepCollectorConfigs": {
+                  "step1": {
+                    "shouldJoinNestedData": false,
+                    "request": {
+                      "apiEndpoint": "[[concat('https://',parameters('region'),'.api.insight.rapid7.com/vm/v4/integration/vulnerabilities?api-version=2016-04-01')]",
+                      "httpMethod": "POST",
+                      "isPostPayloadJson": true,
+                      "headers": {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json",
+                        "X-Api-Key": "[[parameters('ApiKey')]"
+                      },
+                      "queryParametersTemplate": "{\"vulnerability\": \"id = '$idPlaceholder$'\"}"
+                    },
+                    "response": {
+                      "eventsJsonPaths": [
+                        "$.data[*]"
+                      ],
+                      "format": "json"
+                    }
+                  }
+                },
+                "connectorDefinitionName": "Rapid7InsightVMConnector",
+                "dataType": "Rapid7InsightVMCloudVulnerabilities",
+                "dcrConfig": {
+                  "streamName": "SENTINEL_RAPID7INSIGHTVMCLOUDVULNERABILITIES",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]",
+                  "region": "[[parameters('region')]"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','rdc','-', uniqueString(concat(variables('_solutionId'),'-','ResourcesDataConnector','-',variables('_dataConnectorContentIdConnections2'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('parserObject1').parserTemplateSpecName1]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "description": "InsightVMAssets Data Parser with template version 3.4.0",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('parserObject1').parserVersion1]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "name": "[variables('parserObject1')._parserName1]",
+              "apiVersion": "2025-07-01",
               "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
               "location": "[parameters('workspace-location')]",
               "properties": {
                 "eTag": "*",
-                "displayName": "InsightVMAssets",
-                "category": "Samples",
+                "displayName": "Parser for InsightVMAssets",
+                "category": "Microsoft Sentinel Parser",
                 "functionAlias": "InsightVMAssets",
-                "query": "\nlet Insight_VM_assets_view  = view () { \r\n    NexposeInsightVMCloud_assets_CL\r\n| extend packed = pack(\r\n                    \"AssessedForPolicies\", assessed_for_policies_b,\r\n                    \"AssessedForVulnerabilities\", assessed_for_vulnerabilities_b,\r\n                    \"CredentialAssessments\", credential_assessments_s,\r\n                    \"CriticalVulnerabilities\", critical_vulnerabilities_d,\r\n                    \"Exploits\", exploits_d,\r\n                    \"DvcHostname\", host_name_s,\r\n                    \"AssetId\", id_s,\r\n                    \"DvcIpAddr\", ip_s,\r\n                    \"LastAssessedForVulnerabilities\", last_assessed_for_vulnerabilities_t,\r\n                    \"LastScanEnd\", last_scan_end_t,\r\n                    \"LastScanStart\", last_scan_start_t,\r\n                    \"MalwareKits\", malware_kits_d,\r\n                    \"ModerateVulnerabilities\", moderate_vulnerabilities_d,\r\n                    \"DvcOsArch\", os_architecture_s,\r\n                    \"DvcOsDesc\", os_description_s,\r\n                    \"DvcOsFamily\", os_family_s,\r\n                    \"DvcOs\", os_name_s,\r\n                    \"DvcOsSysName\", os_system_name_s,\r\n                    \"DvcOsType\", os_type_s,\r\n                    \"DvcOsVendor\", os_vendor_s,\r\n                    \"DvcModelNumber\", os_version_s,\r\n                    \"RiskScore\", risk_score_d,\r\n                    \"SevereVulnerabilitiesCount\", severe_vulnerabilities_d,\r\n                    \"TotalVulnerabilitiesCount\", total_vulnerabilities_d,\r\n                    \"Uid\", unique_identifiers_s,\r\n                    \"VulnerabilitiesSolutions\", same_s,\r\n                    \"DvcMacAddr\", mac_s\r\n                 )\r\n| project TimeGenerated, packed\r\n| evaluate bag_unpack(packed)\r\n| extend       \r\n         EventVendor=\"Rapid7\",\r\n         EventProduct=\"Insight VM\",\r\n         EventType=\"Assets\"\r\n};\r\nInsight_VM_assets_view",
-                "version": 1,
+                "query": "let Insight_VM_assets_view  = view () { \n    NexposeInsightVMCloud_assets_CL\n| extend packed = pack(\n      \"AssessedForPolicies\", assessed_for_policies_b,\n      \"AssessedForVulnerabilities\", assessed_for_vulnerabilities_b,\n      \"CredentialAssessments\", credential_assessments_s,\n      \"CriticalVulnerabilities\", critical_vulnerabilities_d,\n      \"Exploits\", exploits_d,\n      \"DvcHostname\", host_name_s,\n      \"AssetId\", id_s,\n      \"DvcIpAddr\", ip_s,\n      \"LastAssessedForVulnerabilities\", last_assessed_for_vulnerabilities_t,\n      \"LastScanEnd\", last_scan_end_t,\n      \"LastScanStart\", last_scan_start_t,\n      \"MalwareKits\", malware_kits_d,\n      \"ModerateVulnerabilities\", moderate_vulnerabilities_d,\n      \"DvcOsArch\", os_architecture_s,\n      \"DvcOsDesc\", os_description_s,\n      \"DvcOsFamily\", os_family_s,\n      \"DvcOs\", os_name_s,\n      \"DvcOsSysName\", os_system_name_s,\n      \"DvcOsType\", os_type_s,\n      \"DvcOsVendor\", os_vendor_s,\n      \"DvcModelNumber\", os_version_s,\n      \"RiskScore\", risk_score_d,\n      \"SevereVulnerabilitiesCount\", severe_vulnerabilities_d,\n      \"TotalVulnerabilitiesCount\", total_vulnerabilities_d,\n      \"Uid\", unique_identifiers_s,\n      \"VulnerabilitiesSolutions\", same_s,\n      \"DvcMacAddr\", mac_s\n    )\n| project todatetime(TimeGenerated), packed\n| evaluate bag_unpack(packed)\n| extend       \n         EventVendor=\"Rapid7\",\n         EventProduct=\"Insight VM\",\n         EventType=\"Assets\"\n};\nlet Rapid7InsightVMCloudAssets_view = view(){\nRapid7InsightVMCloudAssets\n| extend \n    AssessedForPolicies = tobool(AssessedForPolicies),\n    AssessedForVulnerabilities = tobool(AssessedForVulnerabilities),\n    CredentialAssessments = tostring(CredentialAssessments),\n    CriticalVulnerabilities = toreal(CriticalVulnerabilities),\n    Exploits = toreal(Exploits),\n    DvcHostname = tostring(HostName),\n    AssetId = tostring(Id),\n    DvcIpAddr = tostring(Ip),\n    LastAssessedForVulnerabilities = todatetime(LastAssessedForVulnerabilities),\n    LastScanEnd = todatetime(LastScanEnd),\n    LastScanStart = todatetime(LastScanStart),\n    MalwareKits = toreal(MalwareKits),\n    ModerateVulnerabilities = toreal(ModerateVulnerabilities),\n    DvcOsArch = tostring(OsArchitecture),\n    DvcOsDesc = tostring(OsDescription),\n    DvcOsFamily = tostring(OsFamily),\n    DvcOs = tostring(OsName),\n    DvcOsSysName = tostring(OsSystemName),\n    DvcOsType = tostring(OsType),\n    DvcOsVendor = tostring(OsVendor),\n    DvcModelNumber = tostring(OsVersion),\n    RiskScore = toreal(RiskScore),\n    SevereVulnerabilitiesCount = toreal(SevereVulnerabilities),\n    TotalVulnerabilitiesCount = toreal(TotalVulnerabilities),\n    Uid = tostring(UniqueIdentifiers),\n    VulnerabilitiesSolutions = tostring(Same),\n    DvcMacAddr = tostring(Mac)\n};\nunion isfuzzy=true\n(Insight_VM_assets_view),\n(Rapid7InsightVMCloudAssets_view)\n| project \n    TimeGenerated,\n    AssessedForPolicies,\n    AssessedForVulnerabilities,\n    CredentialAssessments,\n    CriticalVulnerabilities,\n    Exploits,\n    DvcHostname,\n    AssetId,\n    DvcIpAddr,\n    LastAssessedForVulnerabilities,\n    LastScanEnd,\n    LastScanStart,\n    MalwareKits,\n    ModerateVulnerabilities,\n    DvcOsArch,\n    DvcOsDesc,\n    DvcOsFamily,\n    DvcOs,\n    DvcOsSysName,\n    DvcOsType,\n    DvcOsVendor,\n    DvcModelNumber,\n    RiskScore,\n    SevereVulnerabilitiesCount,\n    TotalVulnerabilitiesCount,\n    Uid,\n    VulnerabilitiesSolutions,\n    DvcMacAddr\n",
+                "functionParameters": "",
+                "version": 2,
                 "tags": [
                   {
                     "name": "description",
-                    "value": "InsightVMAssets"
+                    "value": ""
                   }
                 ]
               }
@@ -531,15 +1444,15 @@
             {
               "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
               "apiVersion": "2022-01-01-preview",
-              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('_parserId1'),'/'))))]",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject1')._parserId1,'/'))))]",
               "dependsOn": [
-                "[variables('_parserName1')]"
+                "[variables('parserObject1')._parserId1]"
               ],
               "properties": {
-                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName1'))]",
-                "contentId": "[variables('_parserContentId1')]",
+                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'InsightVMAssets')]",
+                "contentId": "[variables('parserObject1').parserContentId1]",
                 "kind": "Parser",
-                "version": "[variables('parserVersion1')]",
+                "version": "[variables('parserObject1').parserVersion1]",
                 "source": {
                   "name": "Rapid7InsightVM",
                   "kind": "Solution",
@@ -558,36 +1471,54 @@
               }
             }
           ]
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('parserObject1').parserContentId1]",
+        "contentKind": "Parser",
+        "displayName": "Parser for InsightVMAssets",
+        "contentProductId": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '2.0.0')))]",
+        "id": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '2.0.0')))]",
+        "version": "[variables('parserObject1').parserVersion1]"
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
-      "apiVersion": "2021-06-01",
-      "name": "[variables('_parserName1')]",
+      "apiVersion": "2025-07-01",
+      "name": "[variables('parserObject1')._parserName1]",
       "location": "[parameters('workspace-location')]",
       "properties": {
         "eTag": "*",
-        "displayName": "InsightVMAssets",
-        "category": "Samples",
+        "displayName": "Parser for InsightVMAssets",
+        "category": "Microsoft Sentinel Parser",
         "functionAlias": "InsightVMAssets",
-        "query": "\nlet Insight_VM_assets_view  = view () { \r\n    NexposeInsightVMCloud_assets_CL\r\n| extend packed = pack(\r\n                    \"AssessedForPolicies\", assessed_for_policies_b,\r\n                    \"AssessedForVulnerabilities\", assessed_for_vulnerabilities_b,\r\n                    \"CredentialAssessments\", credential_assessments_s,\r\n                    \"CriticalVulnerabilities\", critical_vulnerabilities_d,\r\n                    \"Exploits\", exploits_d,\r\n                    \"DvcHostname\", host_name_s,\r\n                    \"AssetId\", id_s,\r\n                    \"DvcIpAddr\", ip_s,\r\n                    \"LastAssessedForVulnerabilities\", last_assessed_for_vulnerabilities_t,\r\n                    \"LastScanEnd\", last_scan_end_t,\r\n                    \"LastScanStart\", last_scan_start_t,\r\n                    \"MalwareKits\", malware_kits_d,\r\n                    \"ModerateVulnerabilities\", moderate_vulnerabilities_d,\r\n                    \"DvcOsArch\", os_architecture_s,\r\n                    \"DvcOsDesc\", os_description_s,\r\n                    \"DvcOsFamily\", os_family_s,\r\n                    \"DvcOs\", os_name_s,\r\n                    \"DvcOsSysName\", os_system_name_s,\r\n                    \"DvcOsType\", os_type_s,\r\n                    \"DvcOsVendor\", os_vendor_s,\r\n                    \"DvcModelNumber\", os_version_s,\r\n                    \"RiskScore\", risk_score_d,\r\n                    \"SevereVulnerabilitiesCount\", severe_vulnerabilities_d,\r\n                    \"TotalVulnerabilitiesCount\", total_vulnerabilities_d,\r\n                    \"Uid\", unique_identifiers_s,\r\n                    \"VulnerabilitiesSolutions\", same_s,\r\n                    \"DvcMacAddr\", mac_s\r\n                 )\r\n| project TimeGenerated, packed\r\n| evaluate bag_unpack(packed)\r\n| extend       \r\n         EventVendor=\"Rapid7\",\r\n         EventProduct=\"Insight VM\",\r\n         EventType=\"Assets\"\r\n};\r\nInsight_VM_assets_view",
-        "version": 1
+        "query": "let Insight_VM_assets_view  = view () { \n    NexposeInsightVMCloud_assets_CL\n| extend packed = pack(\n      \"AssessedForPolicies\", assessed_for_policies_b,\n      \"AssessedForVulnerabilities\", assessed_for_vulnerabilities_b,\n      \"CredentialAssessments\", credential_assessments_s,\n      \"CriticalVulnerabilities\", critical_vulnerabilities_d,\n      \"Exploits\", exploits_d,\n      \"DvcHostname\", host_name_s,\n      \"AssetId\", id_s,\n      \"DvcIpAddr\", ip_s,\n      \"LastAssessedForVulnerabilities\", last_assessed_for_vulnerabilities_t,\n      \"LastScanEnd\", last_scan_end_t,\n      \"LastScanStart\", last_scan_start_t,\n      \"MalwareKits\", malware_kits_d,\n      \"ModerateVulnerabilities\", moderate_vulnerabilities_d,\n      \"DvcOsArch\", os_architecture_s,\n      \"DvcOsDesc\", os_description_s,\n      \"DvcOsFamily\", os_family_s,\n      \"DvcOs\", os_name_s,\n      \"DvcOsSysName\", os_system_name_s,\n      \"DvcOsType\", os_type_s,\n      \"DvcOsVendor\", os_vendor_s,\n      \"DvcModelNumber\", os_version_s,\n      \"RiskScore\", risk_score_d,\n      \"SevereVulnerabilitiesCount\", severe_vulnerabilities_d,\n      \"TotalVulnerabilitiesCount\", total_vulnerabilities_d,\n      \"Uid\", unique_identifiers_s,\n      \"VulnerabilitiesSolutions\", same_s,\n      \"DvcMacAddr\", mac_s\n    )\n| project todatetime(TimeGenerated), packed\n| evaluate bag_unpack(packed)\n| extend       \n         EventVendor=\"Rapid7\",\n         EventProduct=\"Insight VM\",\n         EventType=\"Assets\"\n};\nlet Rapid7InsightVMCloudAssets_view = view(){\nRapid7InsightVMCloudAssets\n| extend \n    AssessedForPolicies = tobool(AssessedForPolicies),\n    AssessedForVulnerabilities = tobool(AssessedForVulnerabilities),\n    CredentialAssessments = tostring(CredentialAssessments),\n    CriticalVulnerabilities = toreal(CriticalVulnerabilities),\n    Exploits = toreal(Exploits),\n    DvcHostname = tostring(HostName),\n    AssetId = tostring(Id),\n    DvcIpAddr = tostring(Ip),\n    LastAssessedForVulnerabilities = todatetime(LastAssessedForVulnerabilities),\n    LastScanEnd = todatetime(LastScanEnd),\n    LastScanStart = todatetime(LastScanStart),\n    MalwareKits = toreal(MalwareKits),\n    ModerateVulnerabilities = toreal(ModerateVulnerabilities),\n    DvcOsArch = tostring(OsArchitecture),\n    DvcOsDesc = tostring(OsDescription),\n    DvcOsFamily = tostring(OsFamily),\n    DvcOs = tostring(OsName),\n    DvcOsSysName = tostring(OsSystemName),\n    DvcOsType = tostring(OsType),\n    DvcOsVendor = tostring(OsVendor),\n    DvcModelNumber = tostring(OsVersion),\n    RiskScore = toreal(RiskScore),\n    SevereVulnerabilitiesCount = toreal(SevereVulnerabilities),\n    TotalVulnerabilitiesCount = toreal(TotalVulnerabilities),\n    Uid = tostring(UniqueIdentifiers),\n    VulnerabilitiesSolutions = tostring(Same),\n    DvcMacAddr = tostring(Mac)\n};\nunion isfuzzy=true\n(Insight_VM_assets_view),\n(Rapid7InsightVMCloudAssets_view)\n| project \n    TimeGenerated,\n    AssessedForPolicies,\n    AssessedForVulnerabilities,\n    CredentialAssessments,\n    CriticalVulnerabilities,\n    Exploits,\n    DvcHostname,\n    AssetId,\n    DvcIpAddr,\n    LastAssessedForVulnerabilities,\n    LastScanEnd,\n    LastScanStart,\n    MalwareKits,\n    ModerateVulnerabilities,\n    DvcOsArch,\n    DvcOsDesc,\n    DvcOsFamily,\n    DvcOs,\n    DvcOsSysName,\n    DvcOsType,\n    DvcOsVendor,\n    DvcModelNumber,\n    RiskScore,\n    SevereVulnerabilitiesCount,\n    TotalVulnerabilitiesCount,\n    Uid,\n    VulnerabilitiesSolutions,\n    DvcMacAddr\n",
+        "functionParameters": "",
+        "version": 2,
+        "tags": [
+          {
+            "name": "description",
+            "value": ""
+          }
+        ]
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
       "apiVersion": "2022-01-01-preview",
       "location": "[parameters('workspace-location')]",
-      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('_parserId1'),'/'))))]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject1')._parserId1,'/'))))]",
       "dependsOn": [
-        "[variables('_parserId1')]"
+        "[variables('parserObject1')._parserId1]"
       ],
       "properties": {
-        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName1'))]",
-        "contentId": "[variables('_parserContentId1')]",
+        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'InsightVMAssets')]",
+        "contentId": "[variables('parserObject1').parserContentId1]",
         "kind": "Parser",
-        "version": "[variables('parserVersion1')]",
+        "version": "[variables('parserObject1').parserVersion1]",
         "source": {
           "kind": "Solution",
           "name": "Rapid7InsightVM",
@@ -606,55 +1537,38 @@
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
-      "name": "[variables('parserTemplateSpecName2')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('parserObject2').parserTemplateSpecName2]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Parser"
-      },
-      "properties": {
-        "description": "InsightVMVulnerabilities Data Parser with template",
-        "displayName": "InsightVMVulnerabilities Data Parser template"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('parserTemplateSpecName2'),'/',variables('parserVersion2'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Parser"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('parserTemplateSpecName2'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "InsightVMVulnerabilities Data Parser with template version 2.0.2",
+        "description": "InsightVMVulnerabilities Data Parser with template version 3.4.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
-          "contentVersion": "[variables('parserVersion2')]",
+          "contentVersion": "[variables('parserObject2').parserVersion2]",
           "parameters": {},
           "variables": {},
           "resources": [
             {
-              "name": "[variables('_parserName2')]",
-              "apiVersion": "2020-08-01",
+              "name": "[variables('parserObject2')._parserName2]",
+              "apiVersion": "2025-07-01",
               "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
               "location": "[parameters('workspace-location')]",
               "properties": {
                 "eTag": "*",
-                "displayName": "InsightVMVulnerabilities",
-                "category": "Samples",
+                "displayName": "Parser for InsightVMVulnerabilities",
+                "category": "Microsoft Sentinel Parser",
                 "functionAlias": "InsightVMVulnerabilities",
-                "query": "\nlet Insight_VM_vulnerabilities_view  = view () { \r\n    NexposeInsightVMCloud_vulnerabilities_CL\r\n| extend packed = pack(\r\n                     \"AssetId\", asset_id_s,\r\n                     \"DvcHostname\", host_name_s,\r\n                     \"DvcIpAddr\", ip_s,\r\n                     \"VulnDetailsAdded\", vuln_details_added_t,\r\n                     \"VulnDetailsCategories\", vuln_details_categories_s,\r\n                     \"VulnDetailsCves\", vuln_details_cves_s,\r\n                     \"VulnDetailsCvssV2AccessComplexity\", vuln_details_cvss_v2_access_complexity_s,\r\n                     \"VulnDetailsCvssV2AccessVector\", vuln_details_cvss_v2_access_vector_s,\r\n                     \"VulnDetailsCvssV2Authentication\", vuln_details_cvss_v2_authentication_s,\r\n                     \"VulnDetailsCvssV2AvailabilityImpact\", vuln_details_cvss_v2_availability_impact_s,\r\n                     \"VulnDetailsCvssV2ConfidentialityImpact\", vuln_details_cvss_v2_confidentiality_impact_s,\r\n                     \"VulnDetailsCvssV2ExploitScore\", vuln_details_cvss_v2_exploit_score_d,\r\n                     \"VulnDetailsCvssV2ImpactScore\", vuln_details_cvss_v2_impact_score_d,\r\n                     \"VulnDetailsCvssV2IntegrityImpact\", vuln_details_cvss_v2_integrity_impact_s,\r\n                     \"VulnDetailsCvssV2Score\", vuln_details_cvss_v2_score_d,\r\n                     \"VulnDetailsCvssV2Vector\", vuln_details_cvss_v2_vector_s,\r\n                     \"VulnDetailsCvssV2AttackComplexity\", vuln_details_cvss_v3_attack_complexity_s,\r\n                     \"VulnDetailsCvssV3AttackVector\", vuln_details_cvss_v3_attack_vector_s,\r\n                     \"VulnDetailsCvssV3AvailabilityImpact\", vuln_details_cvss_v3_availability_impact_s,\r\n                     \"VulnDetailsCvssV3ConfidentialityImpact\", vuln_details_cvss_v3_confidentiality_impact_s,\r\n                     \"VulnDetailsCvssV3ExploitScore\", vuln_details_cvss_v3_exploit_score_d,\r\n                     \"VulnDetailsCvssV3ImpactScore\", vuln_details_cvss_v3_impact_score_d,\r\n                     \"VulnDetailsCvssV3IntegrityImpact\", vuln_details_cvss_v3_integrity_impact_s,\r\n                     \"VulnDetailsCvssV3PrivilegesRequired\", vuln_details_cvss_v3_privileges_required_s,\r\n                     \"VulnDetailsCvssV3Scope\", vuln_details_cvss_v3_scope_s,\r\n                     \"VulnDetailsCvssV3Score\", vuln_details_cvss_v3_score_d,\r\n                     \"VulnDetailsCvssV3UserInteraction\", vuln_details_cvss_v3_user_interaction_s,\r\n                     \"VulnDetailsCvssV3Vector\", vuln_details_cvss_v3_vector_s,\r\n                     \"VulnDetailsDenialOfService\", vuln_details_denial_of_service_b,\r\n                     \"VulnDetailsDescription\", vuln_details_description_s,\r\n                     \"VulnDetailsExploits\", vuln_details_exploits_s,\r\n                     \"VulnDetailsId\", vuln_details_id_s,\r\n                     \"VulnDetailsLinks\", vuln_details_links_s,\r\n                     \"VulnDetailsMalwareKits\", vuln_details_malware_kits_s,\r\n                     \"VulnDetailsModified\", vuln_details_modified_t,\r\n                     \"VulnDetailsPciCvssScore\", vuln_details_pci_cvss_score_d,\r\n                     \"VulnDetailsPciFail\", vuln_details_pci_fail_b,\r\n                     \"VulnDetailsPciSeverityScore\", vuln_details_pci_severity_score_d,\r\n                     \"VulnDetailsPciSpecialNotes\", vuln_details_pci_special_notes_s,\r\n                     \"VulnDetailsPciStatus\", vuln_details_pci_status_s,\r\n                     \"VulnDetailsPublished\", vuln_details_published_t,\r\n                     \"VulnDetailsReferences\", vuln_details_references_s,\r\n                     \"VulnDetailsRiskScore\", vuln_details_risk_score_d,\r\n                     \"VulnDetailsSeverity\", vuln_details_severity_s,\r\n                     \"VulnDetailsSeverityScore\", vuln_details_severity_score_d,\r\n                     \"VulnDetailsTitle\", vuln_details_title_s\r\n                 )\r\n| project TimeGenerated, packed\r\n| evaluate bag_unpack(packed)\r\n| extend       \r\n         EventVendor=\"Rapid7\",\r\n         EventProduct=\"Insight VM\",\r\n         EventType=\"Vulnerabilities\"\r\n};\r\nInsight_VM_vulnerabilities_view",
-                "version": 1,
+                "query": "let Insight_VM_vulnerabilities_view  = view () { \n    NexposeInsightVMCloud_vulnerabilities_CL\n| extend packed = pack(\n                     \"AssetId\", asset_id_s,\n                     \"DvcHostname\", host_name_s,\n                     \"DvcIpAddr\", ip_s,\n                     \"VulnDetailsAdded\", vuln_details_added_t,\n                     \"VulnDetailsCategories\", vuln_details_categories_s,\n                     \"VulnDetailsCves\", vuln_details_cves_s,\n                     \"VulnDetailsCvssV2AccessComplexity\", vuln_details_cvss_v2_access_complexity_s,\n                     \"VulnDetailsCvssV2AccessVector\", vuln_details_cvss_v2_access_vector_s,\n                     \"VulnDetailsCvssV2Authentication\", vuln_details_cvss_v2_authentication_s,\n                     \"VulnDetailsCvssV2AvailabilityImpact\", vuln_details_cvss_v2_availability_impact_s,\n                     \"VulnDetailsCvssV2ConfidentialityImpact\", vuln_details_cvss_v2_confidentiality_impact_s,\n                     \"VulnDetailsCvssV2ExploitScore\", vuln_details_cvss_v2_exploit_score_d,\n                     \"VulnDetailsCvssV2ImpactScore\", vuln_details_cvss_v2_impact_score_d,\n                     \"VulnDetailsCvssV2IntegrityImpact\", vuln_details_cvss_v2_integrity_impact_s,\n                     \"VulnDetailsCvssV2Score\", vuln_details_cvss_v2_score_d,\n                     \"VulnDetailsCvssV2Vector\", vuln_details_cvss_v2_vector_s,\n                     \"VulnDetailsCvssV2AttackComplexity\", vuln_details_cvss_v3_attack_complexity_s,\n                     \"VulnDetailsCvssV3AttackVector\", vuln_details_cvss_v3_attack_vector_s,\n                     \"VulnDetailsCvssV3AvailabilityImpact\", vuln_details_cvss_v3_availability_impact_s,\n                     \"VulnDetailsCvssV3ConfidentialityImpact\", vuln_details_cvss_v3_confidentiality_impact_s,\n                     \"VulnDetailsCvssV3ExploitScore\", vuln_details_cvss_v3_exploit_score_d,\n                     \"VulnDetailsCvssV3ImpactScore\", vuln_details_cvss_v3_impact_score_d,\n                     \"VulnDetailsCvssV3IntegrityImpact\", vuln_details_cvss_v3_integrity_impact_s,\n                     \"VulnDetailsCvssV3PrivilegesRequired\", vuln_details_cvss_v3_privileges_required_s,\n                     \"VulnDetailsCvssV3Scope\", vuln_details_cvss_v3_scope_s,\n                     \"VulnDetailsCvssV3Score\", vuln_details_cvss_v3_score_d,\n                     \"VulnDetailsCvssV3UserInteraction\", vuln_details_cvss_v3_user_interaction_s,\n                     \"VulnDetailsCvssV3Vector\", vuln_details_cvss_v3_vector_s,\n                     \"VulnDetailsDenialOfService\", vuln_details_denial_of_service_b,\n                     \"VulnDetailsDescription\", vuln_details_description_s,\n                     \"VulnDetailsExploits\", vuln_details_exploits_s,\n                     \"VulnDetailsId\", vuln_details_id_s,\n                     \"VulnDetailsLinks\", vuln_details_links_s,\n                     \"VulnDetailsMalwareKits\", vuln_details_malware_kits_s,\n                     \"VulnDetailsModified\", vuln_details_modified_t,\n                     \"VulnDetailsPciCvssScore\", vuln_details_pci_cvss_score_d,\n                     \"VulnDetailsPciFail\", vuln_details_pci_fail_b,\n                     \"VulnDetailsPciSeverityScore\", vuln_details_pci_severity_score_d,\n                     \"VulnDetailsPciSpecialNotes\", vuln_details_pci_special_notes_s,\n                     \"VulnDetailsPciStatus\", vuln_details_pci_status_s,\n                     \"VulnDetailsPublished\", vuln_details_published_t,\n                     \"VulnDetailsReferences\", vuln_details_references_s,\n                     \"VulnDetailsRiskScore\", vuln_details_risk_score_d,\n                     \"VulnDetailsSeverity\", vuln_details_severity_s,\n                     \"VulnDetailsSeverityScore\", vuln_details_severity_score_d,\n                     \"VulnDetailsTitle\", vuln_details_title_s\n                 )\n| project todatetime(TimeGenerated), packed\n| evaluate bag_unpack(packed)\n| extend       \n         EventVendor=\"Rapid7\",\n         EventProduct=\"Insight VM\",\n         EventType=\"Vulnerabilities\"\n};\nlet Rapid7InsightVMCloudVulnerabilities_view = view(){\nRapid7InsightVMCloudVulnerabilities\n| extend\n    VulnDetailsAdded = todatetime(Added),\n    VulnDetailsCategories = tostring(Categories),\n    VulnDetailsCves = tostring(Cves),\n    VulnDetailsCvssV2AccessComplexity = tostring(CvssV2AccessComplexity),\n    VulnDetailsCvssV2AccessVector = tostring(CvssV2AccessVector),\n    VulnDetailsCvssV2Authentication = tostring(CvssV2Authentication),\n    VulnDetailsCvssV2AvailabilityImpact = tostring(CvssV2AvailabilityImpact),\n    VulnDetailsCvssV2ConfidentialityImpact = tostring(CvssV2ConfidentialityImpact),\n    VulnDetailsCvssV2ExploitScore = toreal(CvssV2ExploitScore),\n    VulnDetailsCvssV2ImpactScore = toreal(CvssV2ImpactScore),\n    VulnDetailsCvssV2IntegrityImpact = tostring(CvssV2IntegrityImpact),\n    VulnDetailsCvssV2Score = toreal(CvssV2Score),\n    VulnDetailsCvssV2Vector = tostring(CvssV2Vector),\n    VulnDetailsCvssV2AttackComplexity = tostring(CvssV3AttackComplexity),\n    VulnDetailsCvssV3AttackVector = tostring(CvssV3AttackVector),\n    VulnDetailsCvssV3AvailabilityImpact = tostring(CvssV3AvailabilityImpact),\n    VulnDetailsCvssV3ConfidentialityImpact = tostring(CvssV3ConfidentialityImpact),\n    VulnDetailsCvssV3ExploitScore = toreal(CvssV3ExploitScore),\n    VulnDetailsCvssV3ImpactScore = toreal(CvssV3ImpactScore),\n    VulnDetailsCvssV3IntegrityImpact = tostring(CvssV3IntegrityImpact),\n    VulnDetailsCvssV3PrivilegesRequired = tostring(CvssV3PrivilegesRequired),\n    VulnDetailsCvssV3Scope = tostring(CvssV3Scope),\n    VulnDetailsCvssV3Score = toreal(CvssV3Score),\n    VulnDetailsCvssV3UserInteraction = tostring(CvssV3UserInteraction),\n    VulnDetailsCvssV3Vector = tostring(CvssV3Vector),\n    VulnDetailsDenialOfService = tobool(DenialOfService),\n    VulnDetailsDescription = tostring(Description),\n    VulnDetailsExploits = tostring(Exploits),\n    VulnDetailsId = tostring(Id),\n    VulnDetailsLinks = tostring(Links),\n    VulnDetailsMalwareKits = tostring(MalwareKits),\n    VulnDetailsModified = todatetime(Modified),\n    VulnDetailsPciCvssScore = toreal(PciCvssScore),\n    VulnDetailsPciFail = tobool(PciFail),\n    VulnDetailsPciSeverityScore = toreal(PciSeverityScore),\n    VulnDetailsPciSpecialNotes = tostring(PciSpecialNotes),\n    VulnDetailsPciStatus = tostring(PciStatus),\n    VulnDetailsPublished = todatetime(Published),\n    VulnDetailsReferences = tostring(References),\n    VulnDetailsRiskScore = toreal(RiskScore),\n    VulnDetailsSeverity = tostring(Severity),\n    VulnDetailsSeverityScore = toreal(SeverityScore),\n    VulnDetailsTitle = tostring(VulnerabilityTitle)\n};\nunion isfuzzy=true\n(Insight_VM_vulnerabilities_view),\n(Rapid7InsightVMCloudVulnerabilities_view)\n| project\n    TimeGenerated,\n    VulnDetailsAdded,\n    VulnDetailsCategories,\n    VulnDetailsCves,\n    VulnDetailsCvssV2AccessComplexity,\n    VulnDetailsCvssV2AccessVector,\n    VulnDetailsCvssV2Authentication,\n    VulnDetailsCvssV2AvailabilityImpact,\n    VulnDetailsCvssV2ConfidentialityImpact,\n    VulnDetailsCvssV2ExploitScore,\n    VulnDetailsCvssV2ImpactScore,\n    VulnDetailsCvssV2IntegrityImpact,\n    VulnDetailsCvssV2Score,\n    VulnDetailsCvssV2Vector,\n    VulnDetailsCvssV2AttackComplexity,\n    VulnDetailsCvssV3AttackVector,\n    VulnDetailsCvssV3AvailabilityImpact,\n    VulnDetailsCvssV3ConfidentialityImpact,\n    VulnDetailsCvssV3ExploitScore,\n    VulnDetailsCvssV3ImpactScore,\n    VulnDetailsCvssV3IntegrityImpact,\n    VulnDetailsCvssV3PrivilegesRequired,\n    VulnDetailsCvssV3Scope,\n    VulnDetailsCvssV3Score,\n    VulnDetailsCvssV3UserInteraction,\n    VulnDetailsCvssV3Vector,\n    VulnDetailsDenialOfService,\n    VulnDetailsDescription,\n    VulnDetailsExploits,\n    VulnDetailsId,\n    VulnDetailsLinks,\n    VulnDetailsMalwareKits,\n    VulnDetailsModified,\n    VulnDetailsPciCvssScore,\n    VulnDetailsPciFail,\n    VulnDetailsPciSeverityScore,\n    VulnDetailsPciSpecialNotes,\n    VulnDetailsPciStatus,\n    VulnDetailsPublished,\n    VulnDetailsReferences,\n    VulnDetailsRiskScore,\n    VulnDetailsSeverity,\n    VulnDetailsSeverityScore,\n    VulnDetailsTitle\n",
+                "functionParameters": "",
+                "version": 2,
                 "tags": [
                   {
                     "name": "description",
-                    "value": "InsightVMVulnerabilities"
+                    "value": ""
                   }
                 ]
               }
@@ -662,15 +1576,15 @@
             {
               "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
               "apiVersion": "2022-01-01-preview",
-              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('_parserId2'),'/'))))]",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject2')._parserId2,'/'))))]",
               "dependsOn": [
-                "[variables('_parserName2')]"
+                "[variables('parserObject2')._parserId2]"
               ],
               "properties": {
-                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName2'))]",
-                "contentId": "[variables('_parserContentId2')]",
+                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'InsightVMVulnerabilities')]",
+                "contentId": "[variables('parserObject2').parserContentId2]",
                 "kind": "Parser",
-                "version": "[variables('parserVersion2')]",
+                "version": "[variables('parserObject2').parserVersion2]",
                 "source": {
                   "name": "Rapid7InsightVM",
                   "kind": "Solution",
@@ -689,36 +1603,54 @@
               }
             }
           ]
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('parserObject2').parserContentId2]",
+        "contentKind": "Parser",
+        "displayName": "Parser for InsightVMVulnerabilities",
+        "contentProductId": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject2').parserContentId2,'-', '2.0.0')))]",
+        "id": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject2').parserContentId2,'-', '2.0.0')))]",
+        "version": "[variables('parserObject2').parserVersion2]"
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
-      "apiVersion": "2021-06-01",
-      "name": "[variables('_parserName2')]",
+      "apiVersion": "2025-07-01",
+      "name": "[variables('parserObject2')._parserName2]",
       "location": "[parameters('workspace-location')]",
       "properties": {
         "eTag": "*",
-        "displayName": "InsightVMVulnerabilities",
-        "category": "Samples",
+        "displayName": "Parser for InsightVMVulnerabilities",
+        "category": "Microsoft Sentinel Parser",
         "functionAlias": "InsightVMVulnerabilities",
-        "query": "\nlet Insight_VM_vulnerabilities_view  = view () { \r\n    NexposeInsightVMCloud_vulnerabilities_CL\r\n| extend packed = pack(\r\n                     \"AssetId\", asset_id_s,\r\n                     \"DvcHostname\", host_name_s,\r\n                     \"DvcIpAddr\", ip_s,\r\n                     \"VulnDetailsAdded\", vuln_details_added_t,\r\n                     \"VulnDetailsCategories\", vuln_details_categories_s,\r\n                     \"VulnDetailsCves\", vuln_details_cves_s,\r\n                     \"VulnDetailsCvssV2AccessComplexity\", vuln_details_cvss_v2_access_complexity_s,\r\n                     \"VulnDetailsCvssV2AccessVector\", vuln_details_cvss_v2_access_vector_s,\r\n                     \"VulnDetailsCvssV2Authentication\", vuln_details_cvss_v2_authentication_s,\r\n                     \"VulnDetailsCvssV2AvailabilityImpact\", vuln_details_cvss_v2_availability_impact_s,\r\n                     \"VulnDetailsCvssV2ConfidentialityImpact\", vuln_details_cvss_v2_confidentiality_impact_s,\r\n                     \"VulnDetailsCvssV2ExploitScore\", vuln_details_cvss_v2_exploit_score_d,\r\n                     \"VulnDetailsCvssV2ImpactScore\", vuln_details_cvss_v2_impact_score_d,\r\n                     \"VulnDetailsCvssV2IntegrityImpact\", vuln_details_cvss_v2_integrity_impact_s,\r\n                     \"VulnDetailsCvssV2Score\", vuln_details_cvss_v2_score_d,\r\n                     \"VulnDetailsCvssV2Vector\", vuln_details_cvss_v2_vector_s,\r\n                     \"VulnDetailsCvssV2AttackComplexity\", vuln_details_cvss_v3_attack_complexity_s,\r\n                     \"VulnDetailsCvssV3AttackVector\", vuln_details_cvss_v3_attack_vector_s,\r\n                     \"VulnDetailsCvssV3AvailabilityImpact\", vuln_details_cvss_v3_availability_impact_s,\r\n                     \"VulnDetailsCvssV3ConfidentialityImpact\", vuln_details_cvss_v3_confidentiality_impact_s,\r\n                     \"VulnDetailsCvssV3ExploitScore\", vuln_details_cvss_v3_exploit_score_d,\r\n                     \"VulnDetailsCvssV3ImpactScore\", vuln_details_cvss_v3_impact_score_d,\r\n                     \"VulnDetailsCvssV3IntegrityImpact\", vuln_details_cvss_v3_integrity_impact_s,\r\n                     \"VulnDetailsCvssV3PrivilegesRequired\", vuln_details_cvss_v3_privileges_required_s,\r\n                     \"VulnDetailsCvssV3Scope\", vuln_details_cvss_v3_scope_s,\r\n                     \"VulnDetailsCvssV3Score\", vuln_details_cvss_v3_score_d,\r\n                     \"VulnDetailsCvssV3UserInteraction\", vuln_details_cvss_v3_user_interaction_s,\r\n                     \"VulnDetailsCvssV3Vector\", vuln_details_cvss_v3_vector_s,\r\n                     \"VulnDetailsDenialOfService\", vuln_details_denial_of_service_b,\r\n                     \"VulnDetailsDescription\", vuln_details_description_s,\r\n                     \"VulnDetailsExploits\", vuln_details_exploits_s,\r\n                     \"VulnDetailsId\", vuln_details_id_s,\r\n                     \"VulnDetailsLinks\", vuln_details_links_s,\r\n                     \"VulnDetailsMalwareKits\", vuln_details_malware_kits_s,\r\n                     \"VulnDetailsModified\", vuln_details_modified_t,\r\n                     \"VulnDetailsPciCvssScore\", vuln_details_pci_cvss_score_d,\r\n                     \"VulnDetailsPciFail\", vuln_details_pci_fail_b,\r\n                     \"VulnDetailsPciSeverityScore\", vuln_details_pci_severity_score_d,\r\n                     \"VulnDetailsPciSpecialNotes\", vuln_details_pci_special_notes_s,\r\n                     \"VulnDetailsPciStatus\", vuln_details_pci_status_s,\r\n                     \"VulnDetailsPublished\", vuln_details_published_t,\r\n                     \"VulnDetailsReferences\", vuln_details_references_s,\r\n                     \"VulnDetailsRiskScore\", vuln_details_risk_score_d,\r\n                     \"VulnDetailsSeverity\", vuln_details_severity_s,\r\n                     \"VulnDetailsSeverityScore\", vuln_details_severity_score_d,\r\n                     \"VulnDetailsTitle\", vuln_details_title_s\r\n                 )\r\n| project TimeGenerated, packed\r\n| evaluate bag_unpack(packed)\r\n| extend       \r\n         EventVendor=\"Rapid7\",\r\n         EventProduct=\"Insight VM\",\r\n         EventType=\"Vulnerabilities\"\r\n};\r\nInsight_VM_vulnerabilities_view",
-        "version": 1
+        "query": "let Insight_VM_vulnerabilities_view  = view () { \n    NexposeInsightVMCloud_vulnerabilities_CL\n| extend packed = pack(\n                     \"AssetId\", asset_id_s,\n                     \"DvcHostname\", host_name_s,\n                     \"DvcIpAddr\", ip_s,\n                     \"VulnDetailsAdded\", vuln_details_added_t,\n                     \"VulnDetailsCategories\", vuln_details_categories_s,\n                     \"VulnDetailsCves\", vuln_details_cves_s,\n                     \"VulnDetailsCvssV2AccessComplexity\", vuln_details_cvss_v2_access_complexity_s,\n                     \"VulnDetailsCvssV2AccessVector\", vuln_details_cvss_v2_access_vector_s,\n                     \"VulnDetailsCvssV2Authentication\", vuln_details_cvss_v2_authentication_s,\n                     \"VulnDetailsCvssV2AvailabilityImpact\", vuln_details_cvss_v2_availability_impact_s,\n                     \"VulnDetailsCvssV2ConfidentialityImpact\", vuln_details_cvss_v2_confidentiality_impact_s,\n                     \"VulnDetailsCvssV2ExploitScore\", vuln_details_cvss_v2_exploit_score_d,\n                     \"VulnDetailsCvssV2ImpactScore\", vuln_details_cvss_v2_impact_score_d,\n                     \"VulnDetailsCvssV2IntegrityImpact\", vuln_details_cvss_v2_integrity_impact_s,\n                     \"VulnDetailsCvssV2Score\", vuln_details_cvss_v2_score_d,\n                     \"VulnDetailsCvssV2Vector\", vuln_details_cvss_v2_vector_s,\n                     \"VulnDetailsCvssV2AttackComplexity\", vuln_details_cvss_v3_attack_complexity_s,\n                     \"VulnDetailsCvssV3AttackVector\", vuln_details_cvss_v3_attack_vector_s,\n                     \"VulnDetailsCvssV3AvailabilityImpact\", vuln_details_cvss_v3_availability_impact_s,\n                     \"VulnDetailsCvssV3ConfidentialityImpact\", vuln_details_cvss_v3_confidentiality_impact_s,\n                     \"VulnDetailsCvssV3ExploitScore\", vuln_details_cvss_v3_exploit_score_d,\n                     \"VulnDetailsCvssV3ImpactScore\", vuln_details_cvss_v3_impact_score_d,\n                     \"VulnDetailsCvssV3IntegrityImpact\", vuln_details_cvss_v3_integrity_impact_s,\n                     \"VulnDetailsCvssV3PrivilegesRequired\", vuln_details_cvss_v3_privileges_required_s,\n                     \"VulnDetailsCvssV3Scope\", vuln_details_cvss_v3_scope_s,\n                     \"VulnDetailsCvssV3Score\", vuln_details_cvss_v3_score_d,\n                     \"VulnDetailsCvssV3UserInteraction\", vuln_details_cvss_v3_user_interaction_s,\n                     \"VulnDetailsCvssV3Vector\", vuln_details_cvss_v3_vector_s,\n                     \"VulnDetailsDenialOfService\", vuln_details_denial_of_service_b,\n                     \"VulnDetailsDescription\", vuln_details_description_s,\n                     \"VulnDetailsExploits\", vuln_details_exploits_s,\n                     \"VulnDetailsId\", vuln_details_id_s,\n                     \"VulnDetailsLinks\", vuln_details_links_s,\n                     \"VulnDetailsMalwareKits\", vuln_details_malware_kits_s,\n                     \"VulnDetailsModified\", vuln_details_modified_t,\n                     \"VulnDetailsPciCvssScore\", vuln_details_pci_cvss_score_d,\n                     \"VulnDetailsPciFail\", vuln_details_pci_fail_b,\n                     \"VulnDetailsPciSeverityScore\", vuln_details_pci_severity_score_d,\n                     \"VulnDetailsPciSpecialNotes\", vuln_details_pci_special_notes_s,\n                     \"VulnDetailsPciStatus\", vuln_details_pci_status_s,\n                     \"VulnDetailsPublished\", vuln_details_published_t,\n                     \"VulnDetailsReferences\", vuln_details_references_s,\n                     \"VulnDetailsRiskScore\", vuln_details_risk_score_d,\n                     \"VulnDetailsSeverity\", vuln_details_severity_s,\n                     \"VulnDetailsSeverityScore\", vuln_details_severity_score_d,\n                     \"VulnDetailsTitle\", vuln_details_title_s\n                 )\n| project todatetime(TimeGenerated), packed\n| evaluate bag_unpack(packed)\n| extend       \n         EventVendor=\"Rapid7\",\n         EventProduct=\"Insight VM\",\n         EventType=\"Vulnerabilities\"\n};\nlet Rapid7InsightVMCloudVulnerabilities_view = view(){\nRapid7InsightVMCloudVulnerabilities\n| extend\n    VulnDetailsAdded = todatetime(Added),\n    VulnDetailsCategories = tostring(Categories),\n    VulnDetailsCves = tostring(Cves),\n    VulnDetailsCvssV2AccessComplexity = tostring(CvssV2AccessComplexity),\n    VulnDetailsCvssV2AccessVector = tostring(CvssV2AccessVector),\n    VulnDetailsCvssV2Authentication = tostring(CvssV2Authentication),\n    VulnDetailsCvssV2AvailabilityImpact = tostring(CvssV2AvailabilityImpact),\n    VulnDetailsCvssV2ConfidentialityImpact = tostring(CvssV2ConfidentialityImpact),\n    VulnDetailsCvssV2ExploitScore = toreal(CvssV2ExploitScore),\n    VulnDetailsCvssV2ImpactScore = toreal(CvssV2ImpactScore),\n    VulnDetailsCvssV2IntegrityImpact = tostring(CvssV2IntegrityImpact),\n    VulnDetailsCvssV2Score = toreal(CvssV2Score),\n    VulnDetailsCvssV2Vector = tostring(CvssV2Vector),\n    VulnDetailsCvssV2AttackComplexity = tostring(CvssV3AttackComplexity),\n    VulnDetailsCvssV3AttackVector = tostring(CvssV3AttackVector),\n    VulnDetailsCvssV3AvailabilityImpact = tostring(CvssV3AvailabilityImpact),\n    VulnDetailsCvssV3ConfidentialityImpact = tostring(CvssV3ConfidentialityImpact),\n    VulnDetailsCvssV3ExploitScore = toreal(CvssV3ExploitScore),\n    VulnDetailsCvssV3ImpactScore = toreal(CvssV3ImpactScore),\n    VulnDetailsCvssV3IntegrityImpact = tostring(CvssV3IntegrityImpact),\n    VulnDetailsCvssV3PrivilegesRequired = tostring(CvssV3PrivilegesRequired),\n    VulnDetailsCvssV3Scope = tostring(CvssV3Scope),\n    VulnDetailsCvssV3Score = toreal(CvssV3Score),\n    VulnDetailsCvssV3UserInteraction = tostring(CvssV3UserInteraction),\n    VulnDetailsCvssV3Vector = tostring(CvssV3Vector),\n    VulnDetailsDenialOfService = tobool(DenialOfService),\n    VulnDetailsDescription = tostring(Description),\n    VulnDetailsExploits = tostring(Exploits),\n    VulnDetailsId = tostring(Id),\n    VulnDetailsLinks = tostring(Links),\n    VulnDetailsMalwareKits = tostring(MalwareKits),\n    VulnDetailsModified = todatetime(Modified),\n    VulnDetailsPciCvssScore = toreal(PciCvssScore),\n    VulnDetailsPciFail = tobool(PciFail),\n    VulnDetailsPciSeverityScore = toreal(PciSeverityScore),\n    VulnDetailsPciSpecialNotes = tostring(PciSpecialNotes),\n    VulnDetailsPciStatus = tostring(PciStatus),\n    VulnDetailsPublished = todatetime(Published),\n    VulnDetailsReferences = tostring(References),\n    VulnDetailsRiskScore = toreal(RiskScore),\n    VulnDetailsSeverity = tostring(Severity),\n    VulnDetailsSeverityScore = toreal(SeverityScore),\n    VulnDetailsTitle = tostring(VulnerabilityTitle)\n};\nunion isfuzzy=true\n(Insight_VM_vulnerabilities_view),\n(Rapid7InsightVMCloudVulnerabilities_view)\n| project\n    TimeGenerated,\n    VulnDetailsAdded,\n    VulnDetailsCategories,\n    VulnDetailsCves,\n    VulnDetailsCvssV2AccessComplexity,\n    VulnDetailsCvssV2AccessVector,\n    VulnDetailsCvssV2Authentication,\n    VulnDetailsCvssV2AvailabilityImpact,\n    VulnDetailsCvssV2ConfidentialityImpact,\n    VulnDetailsCvssV2ExploitScore,\n    VulnDetailsCvssV2ImpactScore,\n    VulnDetailsCvssV2IntegrityImpact,\n    VulnDetailsCvssV2Score,\n    VulnDetailsCvssV2Vector,\n    VulnDetailsCvssV2AttackComplexity,\n    VulnDetailsCvssV3AttackVector,\n    VulnDetailsCvssV3AvailabilityImpact,\n    VulnDetailsCvssV3ConfidentialityImpact,\n    VulnDetailsCvssV3ExploitScore,\n    VulnDetailsCvssV3ImpactScore,\n    VulnDetailsCvssV3IntegrityImpact,\n    VulnDetailsCvssV3PrivilegesRequired,\n    VulnDetailsCvssV3Scope,\n    VulnDetailsCvssV3Score,\n    VulnDetailsCvssV3UserInteraction,\n    VulnDetailsCvssV3Vector,\n    VulnDetailsDenialOfService,\n    VulnDetailsDescription,\n    VulnDetailsExploits,\n    VulnDetailsId,\n    VulnDetailsLinks,\n    VulnDetailsMalwareKits,\n    VulnDetailsModified,\n    VulnDetailsPciCvssScore,\n    VulnDetailsPciFail,\n    VulnDetailsPciSeverityScore,\n    VulnDetailsPciSpecialNotes,\n    VulnDetailsPciStatus,\n    VulnDetailsPublished,\n    VulnDetailsReferences,\n    VulnDetailsRiskScore,\n    VulnDetailsSeverity,\n    VulnDetailsSeverityScore,\n    VulnDetailsTitle\n",
+        "functionParameters": "",
+        "version": 2,
+        "tags": [
+          {
+            "name": "description",
+            "value": ""
+          }
+        ]
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
       "apiVersion": "2022-01-01-preview",
       "location": "[parameters('workspace-location')]",
-      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('_parserId2'),'/'))))]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject2')._parserId2,'/'))))]",
       "dependsOn": [
-        "[variables('_parserId2')]"
+        "[variables('parserObject2')._parserId2]"
       ],
       "properties": {
-        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName2'))]",
-        "contentId": "[variables('_parserContentId2')]",
+        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'InsightVMVulnerabilities')]",
+        "contentId": "[variables('parserObject2').parserContentId2]",
         "kind": "Parser",
-        "version": "[variables('parserVersion2')]",
+        "version": "[variables('parserObject2').parserVersion2]",
         "source": {
           "kind": "Solution",
           "name": "Rapid7InsightVM",
@@ -737,33 +1669,15 @@
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName1')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "LogicAppsCustomConnector"
-      },
-      "properties": {
-        "description": "Rapid7InsightVMCloudAPIConnector",
-        "displayName": "Rapid7InsightVMCloudAPIConnector"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName1'),'/',variables('playbookVersion1'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "LogicAppsCustomConnector"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName1'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "Rapid7InsightVMCloudAPIConnector Playbook with template version 2.0.2",
+        "description": "Rapid7InsightVMCloudAPIConnector Playbook with template version 3.4.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion1')]",
@@ -810,8 +1724,8 @@
             "operationId-searchIntegrationVulnerabilities": "searchIntegrationVulnerabilities",
             "_operationId-searchIntegrationVulnerabilities": "[[variables('operationId-searchIntegrationVulnerabilities')]",
             "workspace-location-inline": "[concat('[resourceGroup().locatio', 'n]')]",
-            "playbookContentId": "Rapid7InsightVMCloudAPIConnector",
-            "playbookId": "[[resourceId('Microsoft.Web/customApis', parameters('ConnectorName'))]",
+            "playbookContentId1": "Rapid7InsightVMCloudAPIConnector",
+            "playbookId1": "[[resourceId('Microsoft.Web/customApis', parameters('ConnectorName'))]",
             "workspace-name": "[parameters('workspace')]",
             "workspaceResourceId": "[[resourceId('microsoft.OperationalInsights/Workspaces', variables('workspace-name'))]"
           },
@@ -848,6 +1762,7 @@
                 "swagger": {
                   "swagger": "2.0",
                   "info": {
+                    "description": "[variables('blanks')]",
                     "title": "InsightVM Cloud Integrations API",
                     "version": "Connector for Rapid7 InsightVM Cloud Integrations API"
                   },
@@ -1640,14 +2555,18 @@
                   },
                   "definitions": {
                     "AdvisoryLinkSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "href": {
+                          "description": "[variables('blanks')]",
                           "type": "string"
                         },
                         "id": {
+                          "description": "[variables('blanks')]",
                           "type": "string"
                         },
                         "source": {
+                          "description": "[variables('blanks')]",
                           "type": "string"
                         }
                       },
@@ -1655,6 +2574,7 @@
                       "type": "object"
                     },
                     "AssetSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "tags": {
                           "description": "The tags applied to the asset.",
@@ -1813,9 +2733,11 @@
                           "type": "array"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "AssetTagSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "name": {
                           "description": "The stored value.",
@@ -1830,6 +2752,7 @@
                       "type": "object"
                     },
                     "AssetVulnerabilityQuery": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "asset": {
                           "description": "Search criteria for filtering assets returned.",
@@ -1844,6 +2767,7 @@
                       "type": "object"
                     },
                     "AssetVulnerabilityResultSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "check_id": {
                           "description": "The identifier of the vulnerability check.",
@@ -1920,6 +2844,7 @@
                       "type": "object"
                     },
                     "CredentialAssessmentSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "port": {
                           "description": "The port the authentication was used on.",
@@ -1970,20 +2895,24 @@
                       "type": "object"
                     },
                     "DispatchedScans": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "scans": {
+                          "description": "[variables('blanks')]",
                           "items": {
                             "$ref": "#/definitions/Scan"
                           },
                           "type": "array"
                         },
                         "unscanned_assets": {
+                          "description": "[variables('blanks')]",
                           "items": {
                             "$ref": "#/definitions/UnscannedAsset"
                           },
                           "type": "array"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "Error": {
@@ -2073,6 +3002,7 @@
                       "type": "object"
                     },
                     "ExploitSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "description": {
                           "description": "A verbose description of the exploit.",
@@ -2136,6 +3066,7 @@
                       "type": "object"
                     },
                     "MalwareKitSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "description": {
                           "description": "A known Malware Kit that can be used to compromise a vulnerability.",
@@ -2163,48 +3094,61 @@
                       "type": "object"
                     },
                     "PageMetadataOfScan": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "index": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         },
                         "size": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         },
                         "total_data": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         },
                         "total_pages": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "PageMetadataOfScanEngine": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "index": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         },
                         "size": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         },
                         "total_data": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         },
                         "total_pages": {
+                          "description": "[variables('blanks')]",
                           "format": "int64",
                           "type": "integer"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "PageOfScan": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "data": {
                           "description": "The page of resources returned.",
@@ -2226,9 +3170,11 @@
                           "$ref": "#/definitions/PageMetadataOfScan"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "PageOfScanEngine": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "data": {
                           "description": "The page of resources returned.",
@@ -2250,9 +3196,11 @@
                           "$ref": "#/definitions/PageMetadataOfScanEngine"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "PagedResourcesOfAssetSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "data": {
                           "description": "The page of resources returned.",
@@ -2274,9 +3222,11 @@
                           "$ref": "#/definitions/CursorPageMetadata"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "PagedResourcesOfAssetTagSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "data": {
                           "description": "The page of resources returned.",
@@ -2298,9 +3248,11 @@
                           "$ref": "#/definitions/CursorPageMetadata"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "PagedResourcesOfVulnerabilitySummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "data": {
                           "description": "The page of resources returned.",
@@ -2322,11 +3274,14 @@
                           "$ref": "#/definitions/CursorPageMetadata"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "Scan": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "asset_ids": {
+                          "description": "[variables('blanks')]",
                           "items": {
                             "type": "string"
                           },
@@ -2357,9 +3312,11 @@
                           "type": "string"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "ScanEngine": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "host_name": {
                           "description": "The hostname of the scan engine.",
@@ -2386,6 +3343,7 @@
                           "type": "string"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "ScanForm": {
@@ -2451,6 +3409,7 @@
                       "type": "object"
                     },
                     "UniqueIdSummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "id": {
                           "description": "The unique identifier.",
@@ -2465,14 +3424,18 @@
                       "type": "object"
                     },
                     "UnscannedAsset": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "id": {
+                          "description": "[variables('blanks')]",
                           "type": "string"
                         },
                         "reason": {
+                          "description": "[variables('blanks')]",
                           "type": "string"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     },
                     "VulnerabilitySearch": {
@@ -2487,6 +3450,7 @@
                       "type": "object"
                     },
                     "VulnerabilitySummary": {
+                      "description": "[variables('blanks')]",
                       "properties": {
                         "added": {
                           "description": "The date the vulnerability coverage was added. The format is an ISO 8601 date, `YYYY-MM-DD`.",
@@ -2756,6 +3720,7 @@
                           "type": "string"
                         }
                       },
+                      "title": "[variables('blanks')]",
                       "type": "object"
                     }
                   },
@@ -2767,7 +3732,9 @@
                     }
                   },
                   "security": [
-                    {}
+                    {
+                      "API Key": "[variables('TemplateEmptyArray')]"
+                    }
                   ],
                   "tags": [
                     {
@@ -2820,9 +3787,9 @@
             {
               "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
               "apiVersion": "2022-01-01-preview",
-              "name": "[[concat(variables('workspace-name'),'/Microsoft.SecurityInsights/',concat('LogicAppsCustomConnector-', last(split(variables('playbookId'),'/'))))]",
+              "name": "[[concat(variables('workspace-name'),'/Microsoft.SecurityInsights/',concat('LogicAppsCustomConnector-', last(split(variables('playbookId1'),'/'))))]",
               "properties": {
-                "parentId": "[[variables('playbookId')]",
+                "parentId": "[[variables('playbookId1')]",
                 "contentId": "[variables('_playbookContentId1')]",
                 "kind": "LogicAppsCustomConnector",
                 "version": "[variables('playbookVersion1')]",
@@ -2844,37 +3811,30 @@
               }
             }
           ]
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId1')]",
+        "contentKind": "LogicAppsCustomConnector",
+        "displayName": "Rapid7InsightVMCloudAPIConnector",
+        "contentProductId": "[variables('_playbookcontentProductId1')]",
+        "id": "[variables('_playbookcontentProductId1')]",
+        "version": "[variables('playbookVersion1')]"
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName2')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
-      "properties": {
-        "description": "Rapid7InsightVM-EnrichIncidentWithAssetInfo playbook",
-        "displayName": "Rapid7InsightVM-EnrichIncidentWithAssetInfo playbook"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName2'),'/',variables('playbookVersion2'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName2'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "Rapid7InsightVM-EnrichIncidentWithAssetInfo Playbook with template version 2.0.2",
+        "description": "Rapid7InsightVM-EnrichIncidentWithAssetInfo Playbook with template version 3.4.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion2')]",
@@ -3063,7 +4023,8 @@
                         "variables": [
                           {
                             "name": "assets_info",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -3195,37 +4156,30 @@
               }
             ]
           }
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId2')]",
+        "contentKind": "Playbook",
+        "displayName": "Rapid7InsightVM-EnrichIncidentWithAssetInfo",
+        "contentProductId": "[variables('_playbookcontentProductId2')]",
+        "id": "[variables('_playbookcontentProductId2')]",
+        "version": "[variables('playbookVersion2')]"
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName3')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
-      "properties": {
-        "description": "Rapid7InsightVM-EnrichVulnerabilityInfo playbook",
-        "displayName": "Rapid7InsightVM-EnrichVulnerabilityInfo playbook"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName3'),'/',variables('playbookVersion3'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName3'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "Rapid7InsightVM-EnrichVulnerabilityInfo Playbook with template version 2.0.2",
+        "description": "Rapid7InsightVM-EnrichVulnerabilityInfo Playbook with template version 3.4.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion3')]",
@@ -3524,7 +4478,8 @@
                         "variables": [
                           {
                             "name": "assets_info",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -3535,7 +4490,8 @@
                         "variables": [
                           {
                             "name": "vuln_ids",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -3551,7 +4507,8 @@
                         "variables": [
                           {
                             "name": "vuln_ids_final",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -3583,7 +4540,8 @@
                         "variables": [
                           {
                             "name": "vuln info",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -3790,37 +4748,30 @@
               }
             ]
           }
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId3')]",
+        "contentKind": "Playbook",
+        "displayName": "Rapid7InsightVM-EnrichVulnerabilityInfo",
+        "contentProductId": "[variables('_playbookcontentProductId3')]",
+        "id": "[variables('_playbookcontentProductId3')]",
+        "version": "[variables('playbookVersion3')]"
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName4')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
-      "properties": {
-        "description": "Rapid7InsightVM-RunScan playbook",
-        "displayName": "Rapid7InsightVM-RunScan playbook"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName4'),'/',variables('playbookVersion4'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName4'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "Rapid7InsightVM-RunScan Playbook with template version 2.0.2",
+        "description": "Rapid7InsightVM-RunScan Playbook with template version 3.4.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion4')]",
@@ -4220,7 +5171,8 @@
                         "variables": [
                           {
                             "name": "asset ids",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -4236,7 +5188,8 @@
                         "variables": [
                           {
                             "name": "asset_ids_to_scan",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -4284,7 +5237,8 @@
                         "variables": [
                           {
                             "name": "scans",
-                            "type": "array"
+                            "type": "array",
+                            "value": "[variables('TemplateEmptyArray')]"
                           }
                         ]
                       },
@@ -4536,17 +5490,35 @@
               }
             ]
           }
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId4')]",
+        "contentKind": "Playbook",
+        "displayName": "Rapid7InsightVM-RunScan",
+        "contentProductId": "[variables('_playbookcontentProductId4')]",
+        "id": "[variables('_playbookcontentProductId4')]",
+        "version": "[variables('playbookVersion4')]"
       }
     },
     {
-      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
-      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentPackages",
+      "apiVersion": "2023-04-01-preview",
       "location": "[parameters('workspace-location')]",
       "properties": {
-        "version": "2.0.2",
+        "version": "3.4.0",
         "kind": "Solution",
-        "contentSchemaVersion": "2.0.0",
+        "contentSchemaVersion": "3.0.0",
+        "displayName": "Rapid7InsightVM",
+        "publisherDisplayName": "Microsoft Sentinel, Microsoft Corporation",
+        "descriptionHtml": "<p><strong>Note:</strong> Please refer to the following before installing the solution:</p>\n<p>• Review the solution <a href=\"https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/Rapid7InsightVM/ReleaseNotes.md\">Release Notes</a></p>\n<p>• There may be <a href=\"https://aka.ms/sentinelsolutionsknownissues\">known issues</a> pertaining to this Solution, please refer to them before installing.</p>\n<p>The <a href=\"https://www.rapid7.com/products/insightvm/\">Rapid7 Insight platform</a> brings together Rapid7’s library of vulnerability research, exploit knowledge, global attacker behavior, Internet-wide scanning data, exposure analytics, and real-time reporting to provide a fully available, scalable, and efficient way to collect your vulnerability data and turn it into answers. InsightVM leverages this platform for live vulnerability and endpoint analytics.</p>\n<p><strong>Underlying Microsoft Technologies used:</strong></p>\n<p>This solution takes a dependency on the following technologies, and some of these dependencies either may be in <a href=\"https://azure.microsoft.com/support/legal/preview-supplemental-terms/\">Preview</a> state or might result in additional ingestion or operational costs:</p>\n<ol type=\"a\">\n<li><a href=\"https://docs.microsoft.com/azure/azure-monitor/logs/data-collector-api\">Azure Monitor HTTP Data Collector API</a> b. <a href=\"https://azure.microsoft.com/services/functions/#overview\">Azure Functions </a></li>\n</ol>\n<p><strong>Data Connectors:</strong> 2, <strong>Parsers:</strong> 2, <strong>Custom Azure Logic Apps Connectors:</strong> 1, <strong>Playbooks:</strong> 3</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n",
+        "contentKind": "Solution",
+        "contentProductId": "[variables('_solutioncontentProductId')]",
+        "id": "[variables('_solutioncontentProductId')]",
+        "icon": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/Azure_Sentinel.svg\" width=\"75px\" height=\"75px\">",
         "contentId": "[variables('_solutionId')]",
         "parentId": "[variables('_solutionId')]",
         "source": {
@@ -4573,14 +5545,19 @@
               "version": "[variables('dataConnectorVersion1')]"
             },
             {
-              "kind": "Parser",
-              "contentId": "[variables('_parserContentId1')]",
-              "version": "[variables('parserVersion1')]"
+              "kind": "DataConnector",
+              "contentId": "[variables('_dataConnectorContentIdConnections2')]",
+              "version": "[variables('dataConnectorCCPVersion')]"
             },
             {
               "kind": "Parser",
-              "contentId": "[variables('_parserContentId2')]",
-              "version": "[variables('parserVersion2')]"
+              "contentId": "[variables('parserObject1').parserContentId1]",
+              "version": "[variables('parserObject1').parserVersion1]"
+            },
+            {
+              "kind": "Parser",
+              "contentId": "[variables('parserObject2').parserContentId2]",
+              "version": "[variables('parserObject2').parserVersion2]"
             },
             {
               "kind": "LogicAppsCustomConnector",

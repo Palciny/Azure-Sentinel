@@ -1,0 +1,393 @@
+[
+  {
+    "type": "Microsoft.SecurityInsights/dataConnectors",
+    "apiVersion": "2022-10-01-preview",
+    "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/', 'ZoomMultiAccount-DailyReports-', uniqueString(parameters('AccountId'), parameters('ApiBaseUrl'), parameters('TokenBaseUrl'), parameters('friendlyName')))]",
+    "location": "{{location}}",
+    "kind": "RestApiPoller",
+    "properties": {
+      "auth": {
+        "type": "JwtToken",
+        "TokenEndpoint": "[[concat(parameters('TokenBaseUrl'),'?grant_type=account_credentials&account_id=',parameters('AccountId'))]",
+        "IsJsonRequest": false,
+        "Headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "JwtTokenJsonPath": "$.access_token",
+        "NoAccessTokenPrepend": false,
+        "TokenEndpointHttpMethod": "POST",
+        "UserTokenPrepend": "Basic",
+        "UserToken": "[[base64(concat(parameters('ClientId'),':',parameters('ClientSecret')))]"
+      },
+      "request": {
+        "apiEndpoint": "[[concat(parameters('ApiBaseUrl'),'/report/daily')]",
+        "httpMethod": "GET",
+        "rateLimitQPS": 2,
+        "queryWindowInMin": 60,
+        "queryTimeFormat": "yyyy-MM-dd",
+        "retryCount": 3,
+        "timeoutInSeconds": 20,
+        "headers": {
+          "Accept": "application/json"
+        },
+        "queryParameters": {
+          "page_size": "300",
+          "from": "{_QueryWindowStartTime}",
+          "to": "{_QueryWindowEndTime}"
+        }
+      },
+      "response": {
+        "eventsJsonPaths": [
+          "$.dates"
+        ],
+        "format": "json"
+      },
+      "paging": {
+        "pagingType": "NextPageToken",
+        "nextPageTokenJsonPath": "$.next_page_token",
+        "NextPageParaName": "next_page_token",
+        "pageSize": 300,
+        "pageSizeParameterName": "page_size"
+      },
+      "connectorDefinitionName": "ZoomReportsConnector",
+      "dataType": "ZoomV2",
+      "dcrConfig": {
+        "streamName": "Custom-ZoomReportsV2General_CL",
+        "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+        "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+      },
+      "addOnAttributes": {
+        "event_type": "dates",
+        "event_name": "Daily Usage Reports.",
+        "zoomAccountId": "[[parameters('AccountId')]",
+        "friendlyName": "[[parameters('friendlyName')]"
+      }
+    }
+  },
+  {
+    "type": "Microsoft.SecurityInsights/dataConnectors",
+    "apiVersion": "2022-10-01-preview",
+    "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/', 'ZoomMultiAccount-UserReports-', uniqueString(parameters('AccountId'), parameters('ApiBaseUrl'), parameters('TokenBaseUrl'), parameters('friendlyName')))]",
+    "location": "{{location}}",
+    "kind": "RestApiPoller",
+    "properties": {
+      "auth": {
+        "type": "JwtToken",
+        "TokenEndpoint": "[[concat(parameters('TokenBaseUrl'),'?grant_type=account_credentials&account_id=',parameters('AccountId'))]",
+        "IsJsonRequest": false,
+        "Headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "JwtTokenJsonPath": "$.access_token",
+        "NoAccessTokenPrepend": false,
+        "TokenEndpointHttpMethod": "POST",
+        "UserTokenPrepend": "Basic",
+        "UserToken": "[[base64(concat(parameters('ClientId'),':',parameters('ClientSecret')))]"
+      },
+      "request": {
+        "apiEndpoint": "[[concat(parameters('ApiBaseUrl'),'/report/users')]",
+        "httpMethod": "GET",
+        "rateLimitQPS": 2,
+        "queryWindowInMin": 60,
+        "queryTimeFormat": "yyyy-MM-dd",
+        "retryCount": 3,
+        "timeoutInSeconds": 20,
+        "headers": {
+          "Accept": "application/json"
+        },
+        "queryParameters": {
+          "page_size": "300",
+          "from": "{_QueryWindowStartTime}",
+          "to": "{_QueryWindowEndTime}"
+        }
+      },
+      "response": {
+        "eventsJsonPaths": [
+          "$.users"
+        ],
+        "format": "json"
+      },
+      "paging": {
+        "pagingType": "NextPageToken",
+        "nextPageTokenJsonPath": "$.next_page_token",
+        "NextPageParaName": "next_page_token",
+        "pageSize": 300,
+        "pageSizeParameterName": "page_size"
+      },
+      "connectorDefinitionName": "ZoomReportsConnector",
+      "dataType": "ZoomV2",
+      "dcrConfig": {
+        "streamName": "Custom-ZoomReportsV2User_CL",
+        "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+        "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+      },
+      "addOnAttributes": {
+        "event_type": "users",
+        "event_name": "Active/Inactive Host Reports.",
+        "zoomAccountId": "[[parameters('AccountId')]",
+        "friendlyName": "[[parameters('friendlyName')]"
+      }
+    }
+  },
+  {
+    "type": "Microsoft.SecurityInsights/dataConnectors",
+    "apiVersion": "2022-10-01-preview",
+    "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/', 'ZoomMultiAccount-TelephonyReports-', uniqueString(parameters('AccountId'), parameters('ApiBaseUrl'), parameters('TokenBaseUrl'), parameters('friendlyName')))]",
+    "location": "{{location}}",
+    "kind": "RestApiPoller",
+    "properties": {
+      "auth": {
+        "type": "JwtToken",
+        "TokenEndpoint": "[[concat(parameters('TokenBaseUrl'),'?grant_type=account_credentials&account_id=',parameters('AccountId'))]",
+        "IsJsonRequest": false,
+        "Headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "JwtTokenJsonPath": "$.access_token",
+        "NoAccessTokenPrepend": false,
+        "TokenEndpointHttpMethod": "POST",
+        "UserTokenPrepend": "Basic",
+        "UserToken": "[[base64(concat(parameters('ClientId'),':',parameters('ClientSecret')))]"
+      },
+      "request": {
+        "apiEndpoint": "[[concat(parameters('ApiBaseUrl'),'/report/telephone')]",
+        "httpMethod": "GET",
+        "rateLimitQPS": 2,
+        "queryWindowInMin": 60,
+        "queryTimeFormat": "yyyy-MM-dd",
+        "retryCount": 3,
+        "timeoutInSeconds": 20,
+        "headers": {
+          "Accept": "application/json"
+        },
+        "queryParameters": {
+          "page_size": "300",
+          "from": "{_QueryWindowStartTime}",
+          "to": "{_QueryWindowEndTime}"
+        }
+      },
+      "response": {
+        "eventsJsonPaths": [
+          "$.telephony_usage"
+        ],
+        "format": "json"
+      },
+      "paging": {
+        "pagingType": "NextPageToken",
+        "nextPageTokenJsonPath": "$.next_page_token",
+        "NextPageParaName": "next_page_token",
+        "pageSize": 300,
+        "pageSizeParameterName": "page_size"
+      },
+      "connectorDefinitionName": "ZoomReportsConnector",
+      "dataType": "ZoomV2",
+      "dcrConfig": {
+        "streamName": "Custom-ZoomReportsV2General_CL",
+        "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+        "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+      },
+      "addOnAttributes": {
+        "event_type": "telephony_usage",
+        "event_name": "Telephone Reports.",
+        "zoomAccountId": "[[parameters('AccountId')]",
+        "friendlyName": "[[parameters('friendlyName')]"
+      }
+    }
+  },
+  {
+    "type": "Microsoft.SecurityInsights/dataConnectors",
+    "apiVersion": "2022-10-01-preview",
+    "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/', 'ZoomMultiAccount-CloudRecordingReports-', uniqueString(parameters('AccountId'), parameters('ApiBaseUrl'), parameters('TokenBaseUrl'), parameters('friendlyName')))]",
+    "location": "{{location}}",
+    "kind": "RestApiPoller",
+    "properties": {
+      "auth": {
+        "type": "JwtToken",
+        "TokenEndpoint": "[[concat(parameters('TokenBaseUrl'),'?grant_type=account_credentials&account_id=',parameters('AccountId'))]",
+        "IsJsonRequest": false,
+        "Headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "JwtTokenJsonPath": "$.access_token",
+        "NoAccessTokenPrepend": false,
+        "TokenEndpointHttpMethod": "POST",
+        "UserTokenPrepend": "Basic",
+        "UserToken": "[[base64(concat(parameters('ClientId'),':',parameters('ClientSecret')))]"
+      },
+      "request": {
+        "apiEndpoint": "[[concat(parameters('ApiBaseUrl'),'/report/cloud_recording')]",
+        "httpMethod": "GET",
+        "rateLimitQPS": 2,
+        "queryWindowInMin": 1440,
+        "queryWindowDelayInMin": 1440,
+        "queryTimeFormat": "yyyy-MM-dd",
+        "retryCount": 3,
+        "timeoutInSeconds": 20,
+        "headers": {
+          "Accept": "application/json"
+        },
+        "queryParameters": {
+          "page_size": "300",
+          "from": "{_QueryWindowStartTime}",
+          "to": "{_QueryWindowEndTime}"
+        }
+      },
+      "response": {
+        "eventsJsonPaths": [
+          "$.cloud_recording_storage"
+        ],
+        "format": "json"
+      },
+      "paging": {
+        "pagingType": "NextPageToken",
+        "nextPageTokenJsonPath": "$.next_page_token",
+        "NextPageParaName": "next_page_token",
+        "pageSize": 300,
+        "pageSizeParameterName": "page_size"
+      },
+      "connectorDefinitionName": "ZoomReportsConnector",
+      "dataType": "ZoomV2",
+      "dcrConfig": {
+        "streamName": "Custom-ZoomReportsV2General_CL",
+        "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+        "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+      },
+      "addOnAttributes": {
+        "event_type": "cloud_recording_storage",
+        "event_name": "Cloud Recording Usage Reports.",
+        "zoomAccountId": "[[parameters('AccountId')]",
+        "friendlyName": "[[parameters('friendlyName')]"
+      }
+    }
+  },
+  {
+    "type": "Microsoft.SecurityInsights/dataConnectors",
+    "apiVersion": "2022-10-01-preview",
+    "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/', 'ZoomMultiAccount-OperationLogs-', uniqueString(parameters('AccountId'), parameters('ApiBaseUrl'), parameters('TokenBaseUrl'), parameters('friendlyName')))]",
+    "location": "{{location}}",
+    "kind": "RestApiPoller",
+    "properties": {
+      "auth": {
+        "type": "JwtToken",
+        "TokenEndpoint": "[[concat(parameters('TokenBaseUrl'),'?grant_type=account_credentials&account_id=',parameters('AccountId'))]",
+        "IsJsonRequest": false,
+        "Headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "JwtTokenJsonPath": "$.access_token",
+        "NoAccessTokenPrepend": false,
+        "TokenEndpointHttpMethod": "POST",
+        "UserTokenPrepend": "Basic",
+        "UserToken": "[[base64(concat(parameters('ClientId'),':',parameters('ClientSecret')))]"
+      },
+      "request": {
+        "apiEndpoint": "[[concat(parameters('ApiBaseUrl'),'/report/operationlogs')]",
+        "httpMethod": "GET",
+        "rateLimitQPS": 2,
+        "queryWindowInMin": 60,
+        "queryTimeFormat": "yyyy-MM-dd",
+        "retryCount": 3,
+        "timeoutInSeconds": 20,
+        "headers": {
+          "Accept": "application/json"
+        },
+        "queryParameters": {
+          "page_size": "300",
+          "from": "{_QueryWindowStartTime}",
+          "to": "{_QueryWindowEndTime}"
+        }
+      },
+      "response": {
+        "eventsJsonPaths": [
+          "$.operation_logs"
+        ],
+        "format": "json"
+      },
+      "paging": {
+        "pagingType": "NextPageToken",
+        "nextPageTokenJsonPath": "$.next_page_token",
+        "NextPageParaName": "next_page_token",
+        "pageSize": 300,
+        "pageSizeParameterName": "page_size"
+      },
+      "connectorDefinitionName": "ZoomReportsConnector",
+      "dataType": "ZoomV2",
+      "dcrConfig": {
+        "streamName": "Custom-ZoomReportsV2General_CL",
+        "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+        "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+      },
+      "addOnAttributes": {
+        "event_type": "operation_logs",
+        "event_name": "Operation Logs Report.",
+        "zoomAccountId": "[[parameters('AccountId')]",
+        "friendlyName": "[[parameters('friendlyName')]"
+      }
+    }
+  },
+  {
+    "type": "Microsoft.SecurityInsights/dataConnectors",
+    "apiVersion": "2022-10-01-preview",
+    "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/', 'ZoomMultiAccount-ActivityLogs-', uniqueString(parameters('AccountId'), parameters('ApiBaseUrl'), parameters('TokenBaseUrl'), parameters('friendlyName')))]",
+    "location": "{{location}}",
+    "kind": "RestApiPoller",
+    "properties": {
+      "auth": {
+        "type": "JwtToken",
+        "TokenEndpoint": "[[concat(parameters('TokenBaseUrl'),'?grant_type=account_credentials&account_id=',parameters('AccountId'))]",
+        "IsJsonRequest": false,
+        "Headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "JwtTokenJsonPath": "$.access_token",
+        "NoAccessTokenPrepend": false,
+        "TokenEndpointHttpMethod": "POST",
+        "UserTokenPrepend": "Basic",
+        "UserToken": "[[base64(concat(parameters('ClientId'),':',parameters('ClientSecret')))]"
+      },
+      "request": {
+        "apiEndpoint": "[[concat(parameters('ApiBaseUrl'),'/report/activities')]",
+        "httpMethod": "GET",
+        "rateLimitQPS": 2,
+        "queryWindowInMin": 60,
+        "queryTimeFormat": "yyyy-MM-dd",
+        "retryCount": 3,
+        "timeoutInSeconds": 20,
+        "headers": {
+          "Accept": "application/json"
+        },
+        "queryParameters": {
+          "page_size": "300",
+          "from": "{_QueryWindowStartTime}",
+          "to": "{_QueryWindowEndTime}"
+        }
+      },
+      "response": {
+        "eventsJsonPaths": [
+          "$.activity_logs"
+        ],
+        "format": "json"
+      },
+      "paging": {
+        "pagingType": "NextPageToken",
+        "nextPageTokenJsonPath": "$.next_page_token",
+        "NextPageParaName": "next_page_token",
+        "pageSize": 300,
+        "pageSizeParameterName": "page_size"
+      },
+      "connectorDefinitionName": "ZoomReportsConnector",
+      "dataType": "ZoomV2",
+      "dcrConfig": {
+        "streamName": "Custom-ZoomReportsV2General_CL",
+        "dataCollectionEndpoint": "{{dataCollectionEndpoint}}",
+        "dataCollectionRuleImmutableId": "{{dataCollectionRuleImmutableId}}"
+      },
+      "addOnAttributes": {
+        "event_type": "activity_logs",
+        "event_name": "Sign In/Sign Out Activity Report.",
+        "zoomAccountId": "[[parameters('AccountId')]",
+        "friendlyName": "[[parameters('friendlyName')]"
+      }
+    }
+  }
+]

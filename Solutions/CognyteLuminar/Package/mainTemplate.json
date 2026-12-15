@@ -1,0 +1,459 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "author": "Cognyte",
+    "comments": "Solution template for CognyteLuminar"
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Not used, but needed to pass arm-ttk test `Location-Should-Not-Be-Hardcoded`.  We instead use the `workspace-location` which is derived from the LA workspace"
+      }
+    },
+    "workspace-location": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "[concat('Region to deploy solution resources -- separate from location selection',parameters('location'))]"
+      }
+    },
+    "workspace": {
+      "defaultValue": "",
+      "type": "string",
+      "metadata": {
+        "description": "Workspace name for Log Analytics where Microsoft Sentinel is setup"
+      }
+    },
+    "DeployDataConnector": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Deploy the data connectors carried by this solution, together with their metadata and catalog entries (ContentKind DataConnector, ResourceDataConnector and DataType)."
+      }
+    }
+  },
+  "variables": {
+    "_solutionName": "CognyteLuminar",
+    "_solutionVersion": "3.2.2",
+    "solutionId": "cognytetechnologiesisraelltd.microsoft-sentinel-solution-cognyte-luminar",
+    "_solutionId": "[variables('solutionId')]",
+    "uiConfigId1": "CognyteLuminar",
+    "_uiConfigId1": "[variables('uiConfigId1')]",
+    "dataConnectorContentId1": "CognyteLuminar",
+    "_dataConnectorContentId1": "[variables('dataConnectorContentId1')]",
+    "dataConnectorId1": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
+    "_dataConnectorId1": "[variables('dataConnectorId1')]",
+    "dataConnectorTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentId1'))))]",
+    "dataConnectorVersion1": "1.0.0",
+    "_dataConnectorcontentProductId1": "[concat(take(variables('_solutionId'),50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentId1'),'-', variables('dataConnectorVersion1'))))]",
+    "_solutioncontentProductId": "[concat(take(variables('_solutionId'),50),'-','sl','-', uniqueString(concat(variables('_solutionId'),'-','Solution','-',variables('_solutionId'),'-', variables('_solutionVersion'))))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('dataConnectorTemplateSpecName1')]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "description": "CognyteLuminar data connector with template version 3.2.2",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorVersion1')]",
+          "parameters": {},
+          "variables": {},
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentId1'))]",
+              "apiVersion": "2021-03-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "GenericUI",
+              "properties": {
+                "connectorUiConfig": {
+                  "id": "[variables('_uiConfigId1')]",
+                  "title": "Cognyte Luminar Threat Intelligence",
+                  "publisher": "Cognyte Technologies Israel Ltd",
+                  "descriptionMarkdown": "The Cognyte Luminar connector pulls STIX 2.1 indicators of compromise and their threat context (threat actors, identities and relationships) from the Luminar IOCs and Cyber Feeds collections and uploads them to Microsoft Sentinel threat intelligence through the STIX objects upload API. Data lands in the ThreatIntelIndicators and ThreatIntelObjects tables.",
+                  "graphQueries": [
+                    {
+                      "metricName": "Cognyte Luminar indicators received",
+                      "legend": "ThreatIntelIndicators",
+                      "baseQuery": "ThreatIntelIndicators | where SourceSystem == 'Cognyte Luminar'"
+                    },
+                    {
+                      "metricName": "Cognyte Luminar STIX objects received",
+                      "legend": "ThreatIntelObjects",
+                      "baseQuery": "ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar'"
+                    }
+                  ],
+                  "sampleQueries": [
+                    {
+                      "description": "All Cognyte Luminar indicators (latest version of each)",
+                      "query": "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize arg_max(TimeGenerated, *) by Id\n| where IsDeleted == false\n| project TimeGenerated, ObservableKey, ObservableValue, Confidence, ValidFrom, ValidUntil, Tags, Data"
+                    },
+                    {
+                      "description": "Cognyte Luminar indicators by observable type",
+                      "query": "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize arg_max(TimeGenerated, *) by Id\n| where IsDeleted == false\n| summarize count() by ObservableKey"
+                    },
+                    {
+                      "description": "Cognyte Luminar threat actors and the identities they target",
+                      "query": "let actors = ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar' and StixType == 'threat-actor' | extend ActorId = tostring(Data.id), Actor = tostring(Data.name);\nlet rels = ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar' and StixType == 'relationship' | extend Src = tostring(Data.source_ref), Tgt = tostring(Data.target_ref), Rel = tostring(Data.relationship_type);\nlet idents = ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar' and StixType == 'identity' | extend IdentityId = tostring(Data.id), Target = tostring(Data.name);\nactors | join kind=inner rels on $left.ActorId == $right.Src | join kind=inner idents on $left.Tgt == $right.IdentityId | project Actor, Rel, Target"
+                    }
+                  ],
+                  "dataTypes": [
+                    {
+                      "name": "ThreatIntelIndicators",
+                      "lastDataReceivedQuery": "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    },
+                    {
+                      "name": "ThreatIntelObjects",
+                      "lastDataReceivedQuery": "ThreatIntelObjects\n| where SourceSystem == 'Cognyte Luminar'\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+                    }
+                  ],
+                  "connectivityCriterias": [
+                    {
+                      "type": "IsConnectedQuery",
+                      "value": [
+                        "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize LastLogReceived = max(TimeGenerated)\n| project IsConnected = LastLogReceived > ago(30d)"
+                      ]
+                    }
+                  ],
+                  "availability": {
+                    "status": 1,
+                    "isPreview": false
+                  },
+                  "permissions": {
+                    "resourceProvider": [
+                      {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "read and write permissions on the workspace are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                          "write": true,
+                          "read": true,
+                          "delete": true
+                        }
+                      }
+                    ],
+                    "customs": [
+                      {
+                        "name": "Microsoft Entra application",
+                        "description": "An app registration (Application ID, Tenant ID, Client Secret) granted the **Microsoft Sentinel Contributor** role on the Log Analytics workspace. This is required by the [threat intelligence upload API](https://learn.microsoft.com/azure/sentinel/connect-threat-intelligence-upload-api)."
+                      },
+                      {
+                        "name": "Microsoft.Web/sites permissions",
+                        "description": "Read and write permissions to Azure Functions to create a Function App is required. [See the documentation to learn more about Azure Functions](https://docs.microsoft.com/azure/azure-functions/)."
+                      },
+                      {
+                        "name": "Luminar API credentials",
+                        "description": "**Luminar API Client ID**, **Luminar API Client Secret** and **Luminar API Account ID** are required. Contact luminar@cognyte.com for access."
+                      }
+                    ]
+                  },
+                  "instructionSteps": [
+                    {
+                      "description": ">**NOTE:** This connector uses Azure Functions to connect to the Cognyte Luminar TAXII API and upload STIX objects to Microsoft Sentinel threat intelligence (ThreatIntelIndicators and ThreatIntelObjects tables). This might result in additional costs for data ingestion and for Azure Functions and storage. Check the [Azure Functions pricing page](https://azure.microsoft.com/pricing/details/functions/) for details."
+                    },
+                    {
+                      "description": ">**(Optional Step)** Securely store workspace and API authorization key(s) or token(s) in Azure Key Vault. Azure Key Vault provides a secure mechanism to store and retrieve key values. [Follow these instructions](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references) to use Azure Key Vault with an Azure Function App."
+                    },
+                    {
+                      "description": "1. In **Microsoft Entra ID > App registrations**, create a new registration and note the **Application (client) ID** and **Directory (tenant) ID**.\n2. Under **Certificates & secrets**, create a client secret and copy its value.\n3. Open the Log Analytics workspace used by Microsoft Sentinel, go to **Access control (IAM) > Add role assignment**, choose the **Microsoft Sentinel Contributor** role and assign it to the application.\n4. Copy the **Workspace ID** below; it is required by the Function App.",
+                      "instructions": [
+                        {
+                          "parameters": {
+                            "fillWith": [
+                              "WorkspaceId"
+                            ],
+                            "label": "Workspace ID"
+                          },
+                          "type": "CopyableLabel"
+                        }
+                      ],
+                      "title": "STEP 1 - Register a Microsoft Entra application and grant it access to the workspace"
+                    },
+                    {
+                      "description": "Use this method for automated deployment of the data connector using an ARM Template.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-CognyteLuminar-azuredeployflex)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n3. Enter the **Application ID**, **Tenant ID**, **Client Secret**, **Workspace ID**, **Luminar API Client ID**, **Luminar API Account ID**, **Luminar API Client Secret**, **Luminar Initial Fetch Date** and **TimeInterval**. Leave **Luminar Base URL**, **Luminar Collections**, **Default Indicator Validity Days**, **Default Confidence** and **TLP Level** at their defaults unless Cognyte advised otherwise.\n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**.\n5. Click **Purchase** to deploy.",
+                      "title": "STEP 2 - Option 1 - Azure Resource Manager (ARM) Template for Flex Consumption Plan"
+                    },
+                    {
+                      "description": "Use this method for automated deployment of the data connector using an ARM Template.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-CognyteLuminar-azuredeploypremium)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n3. Enter the **Application ID**, **Tenant ID**, **Client Secret**, **Workspace ID**, **Luminar API Client ID**, **Luminar API Account ID**, **Luminar API Client Secret**, **Luminar Initial Fetch Date** and **TimeInterval**. Leave **Luminar Base URL**, **Luminar Collections**, **Default Indicator Validity Days**, **Default Confidence** and **TLP Level** at their defaults unless Cognyte advised otherwise.\n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**.\n5. Click **Purchase** to deploy.",
+                      "title": "STEP 2 - Option 2 - Azure Resource Manager (ARM) Template for Premium Plan"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "apiVersion": "2023-04-01-preview",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', last(split(variables('_dataConnectorId1'),'/'))))]",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
+                "contentId": "[variables('_dataConnectorContentId1')]",
+                "kind": "DataConnector",
+                "version": "[variables('dataConnectorVersion1')]",
+                "source": {
+                  "kind": "Solution",
+                  "name": "CognyteLuminar",
+                  "sourceId": "[variables('_solutionId')]"
+                },
+                "author": {
+                  "name": "Cognyte"
+                },
+                "support": {
+                  "name": "Cognyte Luminar",
+                  "email": "luminar@cognyte.com",
+                  "tier": "Partner",
+                  "link": "https://www.cognyte.com/contact/"
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_dataConnectorContentId1')]",
+        "contentKind": "DataConnector",
+        "displayName": "Cognyte Luminar Threat Intelligence",
+        "contentProductId": "[variables('_dataConnectorcontentProductId1')]",
+        "id": "[variables('_dataConnectorcontentProductId1')]",
+        "version": "[variables('dataConnectorVersion1')]"
+      },
+      "condition": "[parameters('DeployDataConnector')]"
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', last(split(variables('_dataConnectorId1'),'/'))))]",
+      "dependsOn": [
+        "[variables('_dataConnectorId1')]"
+      ],
+      "location": "[parameters('workspace-location')]",
+      "properties": {
+        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
+        "contentId": "[variables('_dataConnectorContentId1')]",
+        "kind": "DataConnector",
+        "version": "[variables('dataConnectorVersion1')]",
+        "source": {
+          "kind": "Solution",
+          "name": "CognyteLuminar",
+          "sourceId": "[variables('_solutionId')]"
+        },
+        "author": {
+          "name": "Cognyte"
+        },
+        "support": {
+          "name": "Cognyte Luminar",
+          "email": "luminar@cognyte.com",
+          "tier": "Partner",
+          "link": "https://www.cognyte.com/contact/"
+        }
+      },
+      "condition": "[parameters('DeployDataConnector')]"
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentId1'))]",
+      "apiVersion": "2021-03-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+      "location": "[parameters('workspace-location')]",
+      "kind": "GenericUI",
+      "properties": {
+        "connectorUiConfig": {
+          "title": "Cognyte Luminar Threat Intelligence",
+          "publisher": "Cognyte Technologies Israel Ltd",
+          "descriptionMarkdown": "The Cognyte Luminar connector pulls STIX 2.1 indicators of compromise and their threat context (threat actors, identities and relationships) from the Luminar IOCs and Cyber Feeds collections and uploads them to Microsoft Sentinel threat intelligence through the STIX objects upload API. Data lands in the ThreatIntelIndicators and ThreatIntelObjects tables.",
+          "graphQueries": [
+            {
+              "metricName": "Cognyte Luminar indicators received",
+              "legend": "ThreatIntelIndicators",
+              "baseQuery": "ThreatIntelIndicators | where SourceSystem == 'Cognyte Luminar'"
+            },
+            {
+              "metricName": "Cognyte Luminar STIX objects received",
+              "legend": "ThreatIntelObjects",
+              "baseQuery": "ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar'"
+            }
+          ],
+          "dataTypes": [
+            {
+              "name": "ThreatIntelIndicators",
+              "lastDataReceivedQuery": "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            },
+            {
+              "name": "ThreatIntelObjects",
+              "lastDataReceivedQuery": "ThreatIntelObjects\n| where SourceSystem == 'Cognyte Luminar'\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            }
+          ],
+          "connectivityCriterias": [
+            {
+              "type": "IsConnectedQuery",
+              "value": [
+                "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize LastLogReceived = max(TimeGenerated)\n| project IsConnected = LastLogReceived > ago(30d)"
+              ]
+            }
+          ],
+          "sampleQueries": [
+            {
+              "description": "All Cognyte Luminar indicators (latest version of each)",
+              "query": "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize arg_max(TimeGenerated, *) by Id\n| where IsDeleted == false\n| project TimeGenerated, ObservableKey, ObservableValue, Confidence, ValidFrom, ValidUntil, Tags, Data"
+            },
+            {
+              "description": "Cognyte Luminar indicators by observable type",
+              "query": "ThreatIntelIndicators\n| where SourceSystem == 'Cognyte Luminar'\n| summarize arg_max(TimeGenerated, *) by Id\n| where IsDeleted == false\n| summarize count() by ObservableKey"
+            },
+            {
+              "description": "Cognyte Luminar threat actors and the identities they target",
+              "query": "let actors = ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar' and StixType == 'threat-actor' | extend ActorId = tostring(Data.id), Actor = tostring(Data.name);\nlet rels = ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar' and StixType == 'relationship' | extend Src = tostring(Data.source_ref), Tgt = tostring(Data.target_ref), Rel = tostring(Data.relationship_type);\nlet idents = ThreatIntelObjects | where SourceSystem == 'Cognyte Luminar' and StixType == 'identity' | extend IdentityId = tostring(Data.id), Target = tostring(Data.name);\nactors | join kind=inner rels on $left.ActorId == $right.Src | join kind=inner idents on $left.Tgt == $right.IdentityId | project Actor, Rel, Target"
+            }
+          ],
+          "availability": {
+            "status": 1,
+            "isPreview": false
+          },
+          "permissions": {
+            "resourceProvider": [
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces",
+                "permissionsDisplayText": "read and write permissions on the workspace are required.",
+                "providerDisplayName": "Workspace",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "write": true,
+                  "read": true,
+                  "delete": true
+                }
+              }
+            ],
+            "customs": [
+              {
+                "name": "Microsoft Entra application",
+                "description": "An app registration (Application ID, Tenant ID, Client Secret) granted the **Microsoft Sentinel Contributor** role on the Log Analytics workspace. This is required by the [threat intelligence upload API](https://learn.microsoft.com/azure/sentinel/connect-threat-intelligence-upload-api)."
+              },
+              {
+                "name": "Microsoft.Web/sites permissions",
+                "description": "Read and write permissions to Azure Functions to create a Function App is required. [See the documentation to learn more about Azure Functions](https://docs.microsoft.com/azure/azure-functions/)."
+              },
+              {
+                "name": "Luminar API credentials",
+                "description": "**Luminar API Client ID**, **Luminar API Client Secret** and **Luminar API Account ID** are required. Contact luminar@cognyte.com for access."
+              }
+            ]
+          },
+          "instructionSteps": [
+            {
+              "description": ">**NOTE:** This connector uses Azure Functions to connect to the Cognyte Luminar TAXII API and upload STIX objects to Microsoft Sentinel threat intelligence (ThreatIntelIndicators and ThreatIntelObjects tables). This might result in additional costs for data ingestion and for Azure Functions and storage. Check the [Azure Functions pricing page](https://azure.microsoft.com/pricing/details/functions/) for details."
+            },
+            {
+              "description": ">**(Optional Step)** Securely store workspace and API authorization key(s) or token(s) in Azure Key Vault. Azure Key Vault provides a secure mechanism to store and retrieve key values. [Follow these instructions](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references) to use Azure Key Vault with an Azure Function App."
+            },
+            {
+              "description": "1. In **Microsoft Entra ID > App registrations**, create a new registration and note the **Application (client) ID** and **Directory (tenant) ID**.\n2. Under **Certificates & secrets**, create a client secret and copy its value.\n3. Open the Log Analytics workspace used by Microsoft Sentinel, go to **Access control (IAM) > Add role assignment**, choose the **Microsoft Sentinel Contributor** role and assign it to the application.\n4. Copy the **Workspace ID** below; it is required by the Function App.",
+              "instructions": [
+                {
+                  "parameters": {
+                    "fillWith": [
+                      "WorkspaceId"
+                    ],
+                    "label": "Workspace ID"
+                  },
+                  "type": "CopyableLabel"
+                }
+              ],
+              "title": "STEP 1 - Register a Microsoft Entra application and grant it access to the workspace"
+            },
+            {
+              "description": "Use this method for automated deployment of the data connector using an ARM Template.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-CognyteLuminar-azuredeployflex)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n3. Enter the **Application ID**, **Tenant ID**, **Client Secret**, **Workspace ID**, **Luminar API Client ID**, **Luminar API Account ID**, **Luminar API Client Secret**, **Luminar Initial Fetch Date** and **TimeInterval**. Leave **Luminar Base URL**, **Luminar Collections**, **Default Indicator Validity Days**, **Default Confidence** and **TLP Level** at their defaults unless Cognyte advised otherwise.\n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**.\n5. Click **Purchase** to deploy.",
+              "title": "STEP 2 - Option 1 - Azure Resource Manager (ARM) Template for Flex Consumption Plan"
+            },
+            {
+              "description": "Use this method for automated deployment of the data connector using an ARM Template.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-CognyteLuminar-azuredeploypremium)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n3. Enter the **Application ID**, **Tenant ID**, **Client Secret**, **Workspace ID**, **Luminar API Client ID**, **Luminar API Account ID**, **Luminar API Client Secret**, **Luminar Initial Fetch Date** and **TimeInterval**. Leave **Luminar Base URL**, **Luminar Collections**, **Default Indicator Validity Days**, **Default Confidence** and **TLP Level** at their defaults unless Cognyte advised otherwise.\n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**.\n5. Click **Purchase** to deploy.",
+              "title": "STEP 2 - Option 2 - Azure Resource Manager (ARM) Template for Premium Plan"
+            }
+          ],
+          "id": "[variables('_uiConfigId1')]"
+        }
+      },
+      "condition": "[parameters('DeployDataConnector')]"
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentPackages",
+      "apiVersion": "2023-04-01-preview",
+      "location": "[parameters('workspace-location')]",
+      "properties": {
+        "version": "3.2.2",
+        "kind": "Solution",
+        "contentSchemaVersion": "3.0.0",
+        "displayName": "CognyteLuminar",
+        "publisherDisplayName": "Cognyte Luminar",
+        "descriptionHtml": "<p><strong>Note:</strong> Please refer to the following before installing the solution:</p>\n<p>• Review the solution <a href=\"https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/CognyteLuminar/ReleaseNotes.md\">Release Notes</a></p>\n<p>• There may be <a href=\"https://aka.ms/sentinelsolutionsknownissues\">known issues</a> pertaining to this Solution, please refer to them before installing.</p>\n<p>The <a href=\"https://www.cognyte.com/\">Cognyte Luminar</a> solution for Microsoft Sentinel ingests Luminar threat intelligence from the IOCs and Cyber Feeds collections as STIX 2.1 indicators, threat actors, identities and relationships. Indicators from Cyber Feeds are enriched with context from Luminar reports, and expired indicators are skipped. The data lands in the ThreatIntelIndicators and ThreatIntelObjects tables for use by threat intelligence analytics rules, hunting and investigation.</p>\n<p><strong>Underlying Microsoft Technologies used:</strong></p>\n<p>This solution takes a dependency on the following technologies, and some of these dependencies either may be in <a href=\"https://azure.microsoft.com/support/legal/preview-supplemental-terms/\">Preview</a> state or might result in additional ingestion or operational costs:</p>\n<ol type=\"a\">\n<li><p><a href=\"https://learn.microsoft.com/azure/sentinel/stix-objects-api\">Microsoft Sentinel threat intelligence upload API</a></p>\n</li>\n<li><p><a href=\"https://azure.microsoft.com/services/functions/#overview\">Azure Functions</a></p>\n</li>\n</ol>\n<p><strong>Data Connectors:</strong> 1</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n",
+        "contentKind": "Solution",
+        "contentProductId": "[variables('_solutioncontentProductId')]",
+        "id": "[variables('_solutioncontentProductId')]",
+        "icon": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/CognyteLuminar.svg\" width=\"75\" height=\"75\" >",
+        "contentId": "[variables('_solutionId')]",
+        "parentId": "[variables('_solutionId')]",
+        "source": {
+          "kind": "Solution",
+          "name": "CognyteLuminar",
+          "sourceId": "[variables('_solutionId')]"
+        },
+        "author": {
+          "name": "Cognyte"
+        },
+        "support": {
+          "name": "Cognyte Luminar",
+          "email": "luminar@cognyte.com",
+          "tier": "Partner",
+          "link": "https://www.cognyte.com/contact/"
+        },
+        "dependencies": {
+          "operator": "AND",
+          "criteria": [
+            {
+              "kind": "DataConnector",
+              "contentId": "[variables('_dataConnectorContentId1')]",
+              "version": "[variables('dataConnectorVersion1')]"
+            }
+          ]
+        },
+        "firstPublishDate": "2023-09-15",
+        "providers": [
+          "Cognyte Technologies Israel Ltd"
+        ],
+        "categories": {
+          "domains": [
+            "Security - Automation (SOAR)",
+            "Security - Threat Intelligence"
+          ]
+        }
+      },
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('_solutionId'))]"
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "pid-74a323e4-98de-4b5f-b13a-2a9c2b289d1b-partnercenter",
+      "properties": {
+        "mode": "Incremental",
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "resources": []
+        }
+      }
+    }
+  ],
+  "outputs": {}
+}

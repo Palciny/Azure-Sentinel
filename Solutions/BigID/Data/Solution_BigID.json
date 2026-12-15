@@ -1,0 +1,27 @@
+{
+  "Name": "BigID",
+  "Author": "BigID - mhebrard@bigid.com",
+  "Logo": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/bigid.svg\" width=\"75px\" height=\"75px\">",
+  "Description": "The [BigID](https://bigid.com/data-security-posture-management/) solution for Microsoft Sentinel enables you to ingest BigID DSPM cases, classifier inventory, data source context, and affected catalog objects into Microsoft Sentinel, with a normalizing KQL parser (BigIDDSPMCases), an interactive DSPM Posture & Case Triage Workbook, and an on-demand 1,000-object evidence Playbook.\n\n**Underlying Microsoft Technologies used:**\n\nThis solution takes a dependency on the following technologies, and some of these dependencies either may be in [Preview](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) state or might result in additional ingestion or operational costs:\n\na. [Codeless Connector Framework (CCF) and Azure Monitor Logs Ingestion API](https://learn.microsoft.com/azure/sentinel/create-codeless-connector)\n\nb. [Azure Logic Apps](https://learn.microsoft.com/azure/logic-apps/logic-apps-overview)",
+  "Workbooks": [
+    "Workbooks/BigIDDSPMOverview.json"
+  ],
+  "Analytic Rules": [],
+  "Playbooks": [
+    "Playbooks/BigID-GetCaseAssetEvidence/azuredeploy.json"
+  ],
+  "Parsers": [
+    "Parsers/BigIDDSPMCases.yaml"
+  ],
+  "Hunting Queries": [],
+  "Data Connectors": [
+    "Data Connectors/BigIDDSPMLogs_ccp/BigIDDSPMLogs_connectorDefinition.json"
+  ],
+  "Watchlists": [],
+  "dependentDomainSolutionIds": [],
+  "BasePath": "C:\\GitHub\\Azure-Sentinel\\Solutions\\BigID",
+  "Version": "3.1.0",
+  "Metadata": "SolutionMetadata.json",
+  "TemplateSpec": true,
+  "StaticDataConnectorIds": []
+}

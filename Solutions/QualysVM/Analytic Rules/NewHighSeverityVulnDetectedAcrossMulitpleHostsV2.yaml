@@ -5,9 +5,9 @@ description: |
 severity: Medium
 status: Available
 requiredDataConnectors:
-  - connectorId: QualysVulnerabilityManagement
+  - connectorId: QualysVMLogsCCPDefinition
     dataTypes:
-      - QualysHostDetection_CL
+      - QualysHostDetection
 queryFrequency: 1h
 queryPeriod: 1h
 triggerOperator: gt
@@ -18,11 +18,20 @@ relevantTechniques:
   - T1190
 query: |
   let threshold = 10;
-  QualysHostDetectionV2_CL
-  | extend Status = tostring(Status_s), Vulnerability = tostring(QID_s), Severity = tostring(Severity_s)
+  QualysHostDetection
+  | extend Status = tostring(Status), Vulnerability = tostring(QID), Severity = tostring(Severity)
   | where Status =~ "New" and Severity == "5"
-  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), dcount(NetBios_s) by tostring(QID_s)
-  | where dcount_NetBios_s >= threshold
+  | summarize StartTime = min(TimeGenerated), EndTime = max(TimeGenerated), AffectedHostCount = dcount(NetBios), AffectedHosts = make_set(NetBios, 100), HostName = take_any(NetBios) by QID = tostring(QID)
+  | where AffectedHostCount >= threshold
   | extend timestamp = StartTime
-version: 1.0.1
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: HostName
+customDetails:
+  QID: QID
+  AffectedHosts: AffectedHosts
+  AffectedHostCount: AffectedHostCount
+version: 1.0.3
 kind: Scheduled

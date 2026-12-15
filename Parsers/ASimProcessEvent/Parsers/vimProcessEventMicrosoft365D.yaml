@@ -1,12 +1,12 @@
 Parser:
   Title: Process Create Event ASIM parser for Microsoft 365 Defender for endpoint
-  Version: '0.2.0'
-  LastUpdated: Apr 30, 2022
+  Version: '0.5.0'
+  LastUpdated: Oct 27, 2026
 Product:
   Name: Microsoft 365 Defender for endpoint
 Normalization:
   Schema: ProcessEvent
-  Version: '0.1.0'
+  Version: '1.0.0'
 References:
 - Title: ASIM Process Schema
   Link: https://aka.ms/ASimProcessEventDoc
@@ -44,18 +44,21 @@ ParserParams:
   - Name: targetusername_has
     Type: string
     Default: '*'
+  - Name: actorusername_has
+    Type: string
+    Default: '*'
   - Name: dvcipaddr_has_any_prefix
     Type: dynamic
     Default: dynamic([])
   - Name: dvchostname_has_any
     Type: dynamic
     Default: dynamic([])
+  - Name: hashes_has_any
+    Type: dynamic
+    Default: dynamic([])
   - Name: eventtype
     Type: string
     Default: '*'
-  - Name: hashes_has_any
-    Type: dynamic
-    Default: dynamic([])    
   - Name: disabled
     Type: bool
     Default: false
@@ -70,6 +73,7 @@ ParserQuery: |
       targetprocess_has_any:dynamic=dynamic([]),
       parentprocess_has_any:dynamic=dynamic([]),
       targetusername_has:string='*',
+      actorusername_has:string='*',
       dvcipaddr_has_any_prefix:dynamic=dynamic([]),
       dvchostname_has_any:dynamic=dynamic([]),
       eventtype:string='*',
@@ -89,21 +93,24 @@ ParserQuery: |
       and (array_length(actingprocess_has_any)==0 or InitiatingProcessFolderPath has_any (actingprocess_has_any)) 
       and (array_length(targetprocess_has_any)==0 or FolderPath has_any (targetprocess_has_any)) 
       and (array_length(parentprocess_has_any)==0 or InitiatingProcessParentFileName has_any (parentprocess_has_any))  
-      and (targetusername_has=='*' or AccountName has targetusername_has or AccountDomain has targetusername_has)  
+      and (targetusername_has=='*' or AccountName has targetusername_has or AccountDomain has targetusername_has)
+      and (actorusername_has=='*' or InitiatingProcessAccountName has actorusername_has or InitiatingProcessAccountDomain has actorusername_has)
       and (array_length(dvchostname_has_any)==0 or DeviceName has_any (dvchostname_has_any))   
       and (array_length(hashes_has_any)==0 or SHA256 in (hashes_has_any) or SHA1 in (hashes_has_any) or MD5 in (hashes_has_any))
       and (eventtype=='*' or eventtype=='ProcessCreated')
     | extend
+        Type = "DeviceProcessEvents",
         EventOriginalUid = tostring(ReportId),
         EventCount = int(1),
         EventProduct = 'M365 Defender for Endpoint',
         EventVendor = 'Microsoft',
-        EventSchemaVersion = '0.1.0',
+        EventSchemaVersion = '0.1.4',
         EventSchema = 'ProcessEvent',
-        EventStartTime = todatetime(TimeGenerated),
-        EventEndTime = todatetime(TimeGenerated),
+        EventStartTime = todatetime(Timestamp),
+        EventEndTime = todatetime(Timestamp),
         EventResult = 'Success'
     | extend
+        EventUid = EventOriginalUid,
         ActorUsername = iff (InitiatingProcessAccountDomain == '', InitiatingProcessAccountName, strcat(InitiatingProcessAccountDomain, '\\', InitiatingProcessAccountName)),
         TargetUsername = iff (AccountDomain == '', AccountName, strcat(AccountDomain, '\\', AccountName)),
         TargetUsernameType = iff(AccountDomain == '','Simple', 'Windows'),
@@ -116,8 +123,9 @@ ParserQuery: |
         TargetProcessId = tostring(ProcessId),
         ActingProcessId = tostring(InitiatingProcessId),
         ParentProcessId = tostring(InitiatingProcessParentId),
-        DvcOs = iff (AdditionalFields has "ProcessPosixProcessGroupId", "Linux", "Windows")
-    | project-away InitiatingProcessAccountDomain, InitiatingProcessAccountName, AccountDomain, AccountName, ProcessId, InitiatingProcessId, InitiatingProcessParentId, LogonId, InitiatingProcessLogonId, ReportId
+        DvcOs = iff (AdditionalFields has "ProcessPosixProcessGroupId", "Linux", "Windows"),
+        TargetProcessFileSize = iif(FileSize != 0, FileSize, dynamic(null)),
+        ActingProcessFileSize = iif(InitiatingProcessFileSize != 0, InitiatingProcessFileSize, dynamic(null))
     | extend
          HashType = tostring(dynamic(["SHA256", "SHA1", "MD5"])[array_index_of(pack_array(SHA256, SHA1, MD5),Hash)])
     | invoke _ASIM_ResolveDvcFQDN('DeviceName')
@@ -132,6 +140,12 @@ ParserQuery: |
         TargetUserUpn = AccountUpn,
         ParentProcessName = InitiatingProcessParentFileName,
         TargetProcessFilename = FileName,
+        TargetProcessFileCompany = ProcessVersionInfoCompanyName,
+        TargetProcessFileDescription = ProcessVersionInfoFileDescription,
+        TargetProcessFileProduct = ProcessVersionInfoProductName,
+        TargetProcessFileVersion = ProcessVersionInfoProductVersion,
+        TargetProcessFileInternalName = ProcessVersionInfoInternalFileName,
+        TargetProcessFileOriginalName = ProcessVersionInfoOriginalFileName,
         ParentProcessCreationTime = InitiatingProcessParentCreationTime,
         TargetProcessName = FolderPath,
         TargetProcessCommandLine = ProcessCommandLine,
@@ -143,20 +157,105 @@ ParserQuery: |
         TargetProcessCreationTime = ProcessCreationTime,
         ActingProcessName = InitiatingProcessFolderPath, 
         ActingProcessFilename = InitiatingProcessFileName,
+        ActingProcessFileCompany = InitiatingProcessVersionInfoCompanyName,
+        ActingProcessFileDescription = InitiatingProcessVersionInfoFileDescription,
+        ActingProcessFileProduct = InitiatingProcessVersionInfoProductName,
+        ActingProcessFileVersion = InitiatingProcessVersionInfoProductVersion,
+        ActingProcessFileInternalName = InitiatingProcessVersionInfoInternalFileName,
+        ActingProcessFileOriginalName = InitiatingProcessVersionInfoOriginalFileName,
         ActingProcessCommandLine = InitiatingProcessCommandLine, 
         ActingProcessMD5 = InitiatingProcessMD5, 
         ActingProcessSHA1 = InitiatingProcessSHA1, 
         ActingProcessSHA256 = InitiatingProcessSHA256, 
         ActingProcessIntegrityLevel = InitiatingProcessIntegrityLevel,
         ActingProcessTokenElevation = InitiatingProcessTokenElevation,
-        ActingProcessCreationTime = InitiatingProcessCreationTime,
-        MDE_MachineGroup = MachineGroup
+        ActingProcessCreationTime = InitiatingProcessCreationTime
+    | extend
+      ActorUsernameType = _ASIM_GetUsernameType(ActorUsername),
+      TargetUsernameType = _ASIM_GetUsernameType(TargetUsername)
     | extend  // -- aliases
         User = coalesce(TargetUsername, ActorUsername),
         CommandLine = TargetProcessCommandLine,
         Process = TargetProcessName,
-        Dvc = DvcHostname
-    | project-away AppGuardContainerId, Timestamp , SourceSystem, TenantId
+        Dvc = DvcHostname,
+        AdditionalFields = todynamic(AdditionalFields)
+    | project
+        TimeGenerated,
+        Type,
+        EventUid,
+        EventOriginalUid,
+        EventCount,
+        EventProduct,
+        EventVendor,
+        EventSchemaVersion,
+        EventSchema,
+        EventStartTime,
+        EventEndTime,
+        EventResult,
+        ActorUsername,
+        ActorUserIdType,
+        TargetUserIdType,
+        ActorUsernameType,
+        TargetUsername,
+        TargetUsernameType,
+        ActorSessionId,
+        TargetUserSessionId,
+        Hash,
+        TargetProcessId,
+        ActingProcessId,
+        ParentProcessId,
+        DvcOs,
+        HashType,
+        DvcId,
+        DvcHostname,
+        DvcDomain,
+        DvcDomainType,
+        EventType,
+        ActorUserId,
+        ActorUserAadId,
+        ActorUserUpn,
+        TargetUserId,
+        TargetUserAadId,
+        TargetUserUpn,
+        ParentProcessName,
+        TargetProcessFilename,
+        ParentProcessCreationTime,
+        TargetProcessName,
+        TargetProcessCommandLine,
+        TargetProcessMD5,
+        TargetProcessSHA1,
+        TargetProcessSHA256,
+        TargetProcessIntegrityLevel,
+        TargetProcessTokenElevation,
+        TargetProcessCreationTime,
+        TargetProcessFileCompany,
+        TargetProcessFileDescription,
+        TargetProcessFileProduct,
+        TargetProcessFileVersion,
+        TargetProcessFileInternalName,
+        TargetProcessFileOriginalName,
+        TargetProcessFileSize,
+        ActingProcessName,
+        ActingProcessFilename,
+        ActingProcessCommandLine,
+        ActingProcessMD5,
+        ActingProcessSHA1,
+        ActingProcessSHA256,
+        ActingProcessIntegrityLevel,
+        ActingProcessTokenElevation,
+        ActingProcessCreationTime,
+        ActingProcessFileCompany,
+        ActingProcessFileDescription,
+        ActingProcessFileProduct,
+        ActingProcessFileVersion,
+        ActingProcessFileInternalName,
+        ActingProcessFileOriginalName,
+        ActingProcessFileSize,
+        User,
+        CommandLine,
+        Process,
+        Dvc,
+        AdditionalFields
     };
     parser (
       starttime=starttime, 

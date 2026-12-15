@@ -1,0 +1,159 @@
+[
+  {
+    "name": "BigIDDSPMCases_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2021-03-01-privatepreview",
+    "properties": {
+      "schema": {
+        "name": "BigIDDSPMCases_CL",
+        "description": "Stores BigID Data Security Posture Management (DSPM) security cases ingested by the Codeless Connector Framework poller, including case metadata, preview catalog objects, data source context, classifier metadata, and the BigID instance FQDN.",
+        "columns": [
+          {
+            "name": "TimeGenerated",
+            "type": "Datetime",
+            "isDefaultDisplay": true,
+            "description": "The timestamp (UTC) reflecting the time in which the event was generated."
+          },
+          {
+            "name": "dspmCase",
+            "type": "dynamic",
+            "description": "JSON object containing the BigID DSPM case payload, including case identifier, title, severity, status, policy details, and timestamps."
+          },
+          {
+            "name": "expand",
+            "type": "dynamic",
+            "description": "JSON array containing up to five preview catalog objects associated with the BigID DSPM case."
+          },
+          {
+            "name": "datasource",
+            "type": "dynamic",
+            "description": "JSON object containing metadata for the data source associated with the BigID DSPM case, such as name, type, and location."
+          },
+          {
+            "name": "classifiers",
+            "type": "dynamic",
+            "description": "JSON array or object containing classifier metadata and sensitivity attributes referenced by the BigID DSPM case."
+          },
+          {
+            "name": "bigidFqdn",
+            "type": "string",
+            "description": "Fully qualified domain name (FQDN) of the BigID instance that generated the DSPM case, used to build deep links."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "BigIDDSPMEvidence_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2021-03-01-privatepreview",
+    "properties": {
+      "schema": {
+        "name": "BigIDDSPMEvidence_CL",
+        "description": "Stores on-demand full catalog evidence objects (up to 1,000 per case) fetched from the BigID Data Catalog API by the BigID-GetCaseAssetEvidence playbook and ingested via the Azure Monitor Logs Ingestion API.",
+        "columns": [
+          {
+            "name": "TimeGenerated",
+            "type": "Datetime",
+            "isDefaultDisplay": true,
+            "description": "The timestamp (UTC) when the evidence objects were fetched from BigID."
+          },
+          {
+            "name": "CaseId",
+            "type": "string",
+            "description": "Unique identifier of the BigID DSPM case associated with the catalog evidence object."
+          },
+          {
+            "name": "DataSourceName",
+            "type": "string",
+            "description": "Name of the BigID data source containing the affected catalog object."
+          },
+          {
+            "name": "PolicyName",
+            "type": "string",
+            "description": "Name of the BigID DSPM policy that triggered the case for this catalog object."
+          },
+          {
+            "name": "ObjectName",
+            "type": "string",
+            "description": "Display name of the affected catalog object such as a file, table, or bucket item."
+          },
+          {
+            "name": "FullyQualifiedName",
+            "type": "string",
+            "description": "Full hierarchical path or unique qualified identifier of the affected catalog object within its data source."
+          },
+          {
+            "name": "ContainerName",
+            "type": "string",
+            "description": "Name of the parent container, folder, database, schema, or storage bucket holding the catalog object."
+          },
+          {
+            "name": "ObjectType",
+            "type": "string",
+            "description": "Type or category of the affected catalog object (for example, file, table, or document)."
+          },
+          {
+            "name": "TotalPiiCount",
+            "type": "int",
+            "description": "Total number of sensitive or personally identifiable information (PII) findings detected in the catalog object."
+          },
+          {
+            "name": "ObjectSizeInBytes",
+            "type": "long",
+            "description": "Size of the affected catalog object measured in bytes."
+          },
+          {
+            "name": "Classifications",
+            "type": "dynamic",
+            "description": "JSON array of data classifications and sensitivity tags applied to the catalog object by BigID."
+          },
+          {
+            "name": "ObjectOwner",
+            "type": "dynamic",
+            "description": "JSON object or list describing the owner identity of the affected catalog object."
+          },
+          {
+            "name": "SharedWith",
+            "type": "dynamic",
+            "description": "JSON array describing users, groups, or principals with whom the catalog object is shared."
+          },
+          {
+            "name": "LastScanned",
+            "type": "string",
+            "description": "ISO 8601 timestamp string indicating when BigID last scanned the catalog object."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "BigIDDSPMCaseClassifiers_CL",
+    "type": "Microsoft.OperationalInsights/workspaces/tables",
+    "apiVersion": "2021-03-01-privatepreview",
+    "properties": {
+      "schema": {
+        "name": "BigIDDSPMCaseClassifiers_CL",
+        "description": "Stores per-case aggregated classifier inventory counts ingested from the BigID inventory API by the Codeless Connector Framework poller and joined by the BigIDDSPMCases KQL parser.",
+        "columns": [
+          {
+            "name": "TimeGenerated",
+            "type": "Datetime",
+            "isDefaultDisplay": true,
+            "description": "The timestamp (UTC) reflecting the time in which the classifier inventory event was generated."
+          },
+          {
+            "name": "CaseId",
+            "type": "string",
+            "description": "Unique identifier of the BigID DSPM case to which the aggregated classifier counts belong."
+          },
+          {
+            "name": "classifiers",
+            "type": "dynamic",
+            "description": "JSON array of classifier names and aggregated finding counts for the associated BigID DSPM case."
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,10 +1,9 @@
 id: c7bfadd4-34a6-4fa5-82f8-3691a32261e8
-name: Changes to AWS Elastic Load Balancer security groups
+name: AWSCloudTrail - Changes to AWS Elastic Load Balancer security groups
 description: |
-  'Elastic Load Balancer distributes incoming traffic across multiple instances in multiple availability Zones. This increases the fault tolerance of your applications.
-   Unwanted changes to Elastic Load Balancer specific security groups could open your environment to attack and  hence needs monitoring.
-   More information: https://medium.com/@GorillaStack/the-most-important-aws-cloudtrail-security-events-to-track-a5b9873f8255
-   and https://aws.amazon.com/elasticloadbalancing/.'
+  Detects AWS CloudTrail events that modify Elastic Load Balancer security group associations. Unauthorized
+  changes can expose services to unintended network access or weaken cloud boundary protections. Validate these
+  updates against approved change control and deployment activity.
 severity: Low
 status: Available
 requiredDataConnectors:
@@ -19,26 +18,41 @@ queryPeriod: 1d
 triggerOperator: gt
 triggerThreshold: 0
 tactics:
-  - Persistence
+  - DefenseEvasion
 relevantTechniques:
-  - T1098
+  - T1562.007
 query: |
   let EventNameList = dynamic(["ApplySecurityGroupsToLoadBalancer", "SetSecurityGroups"]);
   AWSCloudTrail
   | where EventName in~ (EventNameList)
-  | extend User = iif(isnotempty(UserIdentityUserName), UserIdentityUserName, SessionIssuerUserName)
+  | extend UserIdentityArn = iif(isempty(UserIdentityArn), tostring(parse_json(Resources)[0].ARN), UserIdentityArn)
+  | extend UserName = tostring(split(UserIdentityArn, '/')[-1])
+  | extend AccountName = case( UserIdentityPrincipalid == "Anonymous", "Anonymous", isempty(UserIdentityUserName), UserName, UserIdentityUserName)
+  | extend AccountName = iif(AccountName contains "@", tostring(split(AccountName, '@', 0)[0]), AccountName),
+    AccountUPNSuffix = iif(AccountName contains "@", tostring(split(AccountName, '@', 1)[0]), "")
   | summarize EventCount=count(), StartTimeUtc = min(TimeGenerated), EndTimeUtc = max(TimeGenerated)
-  by EventSource, EventName, UserIdentityType, User, SourceIpAddress, UserAgent, SessionMfaAuthenticated, AWSRegion,
-  AdditionalEventData, UserIdentityAccountId, UserIdentityPrincipalid, ResponseElements
-  | extend timestamp = StartTimeUtc, AccountCustomEntity = User , IPCustomEntity = SourceIpAddress
+  by EventSource, EventName, UserIdentityType,  SourceIpAddress, UserAgent, SessionMfaAuthenticated, AWSRegion,
+  AdditionalEventData, RecipientAccountId, AccountName, AccountUPNSuffix, UserIdentityAccountId, UserIdentityPrincipalid, ResponseElements
 entityMappings:
   - entityType: Account
     fieldMappings:
-      - identifier: FullName
-        columnName: AccountCustomEntity
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: AccountUPNSuffix
+      - identifier: CloudAppAccountId
+        columnName: RecipientAccountId
   - entityType: IP
     fieldMappings:
       - identifier: Address
-        columnName: IPCustomEntity
-version: 1.0.1
+        columnName: SourceIpAddress
+customDetails:
+  EventName: EventName
+  EventSource: EventSource
+  AWSRegion: AWSRegion
+  UserAgent: UserAgent
+alertDetailsOverride:
+  alertDisplayNameFormat: 'AWS ELB security group change by {{AccountName}} in {{AWSRegion}}'
+  alertDescriptionFormat: 'Detected {{EventName}} from {{SourceIpAddress}} for account {{RecipientAccountId}} affecting ELB security group settings.'
+version: 1.0.5
 kind: Scheduled

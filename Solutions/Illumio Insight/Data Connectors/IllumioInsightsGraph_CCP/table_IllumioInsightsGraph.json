@@ -1,0 +1,195 @@
+{
+  "name": "IllumioInsightsGraph_CL",
+  "type": "Microsoft.OperationalInsights/workspaces/tables",
+  "apiVersion": "2022-10-01",
+  "tags": {
+    "DataSource": "IllumioInsightsGraph",
+    "Category": "SecurityInsights",
+    "CreatedFrom": "DCR-StreamDeclaration",
+    "Method": "CustomTransformation"
+  },
+  "properties": {
+    "retentionInDays": 180,
+    "schema": {
+      "name": "IllumioInsightsGraph_CL",
+      "description": "Illumio Insights Graph reports containing security insights and threat analysis data",
+      "columns": [
+          {
+            "name": "TimeGenerated",
+            "type": "datetime",
+            "description": "Ingested time for the log." 
+          },
+          {
+            "name": "Name",
+            "type": "string",
+            "description": "Alert Type" 
+          },
+          {
+            "name": "SrcResId",
+            "type": "string",
+            "description": "Source Resource ID" 
+          },
+          {
+            "name": "SrcIP",
+            "type": "string",
+            "description": "Source IP" 
+          },
+          {
+            "name": "DestResId",
+            "type": "string",
+            "description": "Destination Resource ID" 
+          },
+          {
+            "name": "DestIP",
+            "type": "string",
+            "description": "Destination IP" 
+          },
+          {
+            "name": "ResourceInternalId",
+            "type": "string",
+            "description": "Internal Resource ID" 
+          },
+          {
+            "name": "IllumioTenantId",
+            "type": "string",
+            "description": "Illumio Assiged Tenant ID" 
+          },
+          {
+            "name": "ResourceTenantId",
+            "type": "string",
+            "description": "Resource Cloud Tenant ID" 
+          },
+          {
+            "name": "IllumioUrl",
+            "type": "string",
+            "description": "Illumio URL for the Alert" 
+          },
+          {
+            "name": "Service",
+            "type": "string",
+            "description": "Service used for the communication" 
+          },
+          {
+            "name": "Port",
+            "type": "int",
+            "description": "Port used for the communication" 
+          },
+          {
+            "name": "Proto",
+            "type": "string",
+            "description": "Protocol used for the communication" 
+          },
+          {
+            "name": "SrcLabel",
+            "type": "string",
+            "description": "Illumio Label for Source Resource ID" 
+          },
+          {
+            "name": "DestLabel",
+            "type": "string",
+            "description": "Illumio Label for Destination Resource ID" 
+          },
+          {
+            "name": "TotalSentBytes",
+            "type": "int",
+            "description": "Sent Bytes" 
+          },
+          {
+            "name": "TotalReceivedBytes",
+            "type": "int",
+            "description": "Recieved Bytes" 
+          },
+          {
+            "name": "SrcThreatLevel",
+            "type": "int",
+            "description": "Source Resource/IP threat Level" 
+          },
+          {
+            "name": "SrcCity",
+            "type": "string",
+            "description": "Source City" 
+          },
+          {
+            "name": "SrcCountry",
+            "type": "string",
+            "description": "Source Country" 
+          },
+          {
+            "name": "DestThreatLevel",
+            "type": "int",
+            "description": "Destination Resource/IP threat Level" 
+          },
+          {
+            "name": "DestCity",
+            "type": "string",
+            "description": "Destination City" 
+          },
+          {
+            "name": "DestCountry",
+            "type": "string",
+            "description": "Destination Country" 
+          },
+          {
+            "name": "SrcPort",
+            "type": "int",
+            "description": "Source Port" 
+          },
+          {
+            "name": "DestPort",
+            "type": "int",
+            "description": "Destination Port" 
+          },
+          {
+            "name": "SrcIsWellKnown",
+            "type": "boolean",
+            "description": "Source Severity" 
+          },
+          {
+            "name": "DestIsWellKnown",
+            "type": "boolean",
+            "description": "Destination Severity" 
+          },
+          {
+            "name": "FlowCount",
+            "type": "int",
+            "description": "Total Flows" 
+          },
+          {
+            "name": "UniqueId",
+            "type": "string",
+            "description": "uniquq traffic indentifier" 
+          },
+          {
+            "name": "Status",
+            "type": "string",
+            "description": "Traffic Status" 
+          },
+          {
+            "name": "SourceSystem",
+            "type": "string",
+            "description": "Source name" 
+          },
+          {
+            "name": "SrcRegion",
+            "type": "string",
+            "description": "Source Region" 
+          },
+          {
+            "name": "DestRegion",
+            "type": "string",
+            "description": "Destination Region" 
+          },
+          {
+            "name": "SrcVnetId",
+            "type": "string",
+            "description": "Source Vnet ID" 
+          },
+          {
+            "name": "DestVnetId",
+            "type": "string",
+            "description": "Destination Vnet ID" 
+          }
+      ]
+    }
+  }
+}

@@ -5,7 +5,7 @@ description: |
 severity: Medium
 status: Available
 requiredDataConnectors:
-  - connectorId: OracleDatabaseAudit
+  - connectorId: SyslogAma
     dataTypes:
       - Syslog
 queryFrequency: 1h
@@ -32,5 +32,5 @@ entityMappings:
     fieldMappings:
       - identifier: FullName
         columnName: AccountCustomEntity
-version: 1.0.0
+version: 1.0.3
 kind: Scheduled

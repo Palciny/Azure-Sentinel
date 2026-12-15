@@ -1,7 +1,8 @@
 id: 09f2a28b-3286-4268-9e2f-33805f104e5d
-name: S3 object publicly exposed
+name: AWSCloudTrail - S3 object publicly exposed
 description: |
-  'Detected S3 bucket that's publicly exposed, which could lead to sensitive information leakage to the public. Verify the S3 object configurations.'
+  Detects S3 object ACL changes that expose objects to public or broadly authenticated users.
+  This can result in unintended data disclosure from object-level permissions.
 severity: Medium
 status: Available
 requiredDataConnectors:
@@ -25,16 +26,31 @@ query: |
       | extend URI = parse_json(Grant).Grantee.URI, type = parse_json(Grant).Grantee.["xsi:type"], xamzacl = parse_json(cannedacl).["x-amz-acl"]
       | where (type == "Group" and (URI endswith "AllUsers" or URI endswith "AuthenticatedUsers"))
         or xamzacl in ("authenticated-read","public-read","public-read-write")
-      | extend UserIdentityUserName = iff(isnotempty(UserIdentityUserName), UserIdentityUserName, tostring(split(UserIdentityArn,'/')[-1]))
-      | extend timestamp = TimeGenerated, IPCustomEntity = SourceIpAddress, AccountCustomEntity = UserIdentityUserName
+      | extend UserIdentityArn = iif(isempty(UserIdentityArn), tostring(parse_json(Resources)[0].ARN), UserIdentityArn)
+      | extend UserName = tostring(split(UserIdentityArn, '/')[-1])
+      | extend AccountName = case( UserIdentityPrincipalid == "Anonymous", "Anonymous", isempty(UserIdentityUserName), UserName, UserIdentityUserName)
+      | extend AccountName = iif(AccountName contains "@", tostring(split(AccountName, '@', 0)[0]), AccountName),
+        AccountUPNSuffix = iif(AccountName contains "@", tostring(split(AccountName, '@', 1)[0]), "")
 entityMappings:
   - entityType: Account
     fieldMappings:
-      - identifier: FullName
-        columnName: AccountCustomEntity
+      - identifier: Name
+        columnName: AccountName
+      - identifier: UPNSuffix
+        columnName: AccountUPNSuffix
+      - identifier: CloudAppAccountId
+        columnName: RecipientAccountId
   - entityType: IP
     fieldMappings:
       - identifier: Address
-        columnName: IPCustomEntity
-version: 1.0.0
+        columnName: SourceIpAddress
+customDetails:
+  EventName: EventName
+  URI: URI
+  xamzacl: xamzacl
+  RecipientAccountId: RecipientAccountId
+alertDetailsOverride:
+  alertDisplayNameFormat: 'AWS S3 object public ACL exposure by {{AccountName}}'
+  alertDescriptionFormat: 'Detected {{EventName}} event from {{SourceIpAddress}} applying public object ACL settings in account {{RecipientAccountId}}.'
+version: 1.0.2
 kind: Scheduled

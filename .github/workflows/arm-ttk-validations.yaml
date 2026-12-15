@@ -1,162 +1,64 @@
 name: Arm-ttk Validations
 
-on: [pull_request]
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - 'Solutions/**/mainTemplate.json'
+      - 'Solutions/**/createUiDefinition.json'
+
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
-  run-arm-ttk:
+  identify-changes:
     runs-on: ubuntu-latest
     outputs:
-      solutionName: ${{ steps.step1.outputs.solutionName }}
-      mainTemplateChanged: ${{ steps.step1.outputs.mainTemplateChanged }}
-      createUiChanged: ${{ steps.step1.outputs.createUiChanged }}
-      hasPlaybooksChanged: ${{ steps.step1.outputs.hasPlaybooksChanged }}
-      playbookFilesList: ${{ steps.step1.outputs.playbookFilesList}}
-      dataConnectorFileName: ${{ steps.step1.outputs.dataConnectorFileName }}
-      isDataConnectorFolderNameWithSpace: ${{ steps.step1.outputs.isDataConnectorFolderNameWithSpace}}
-      hasDataConnectorFileChanged: ${{ steps.step1.outputs.hasDataConnectorFileChanged}}
+      solutionsJson: ${{ steps.step1.outputs.solutionsJson }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
       - shell: pwsh
         id: step1
         name: Identify Changes in PR
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          $diff = git diff --diff-filter=d --name-only HEAD^ HEAD
-          Write-Host "List of files in PR: $diff"
-          
-          $hasmainTemplateOrCreateUiDefinitionTemplateChanged = $false
-          $hasPlaybooksChanged = $false
-          $hasDataConnectorFileChanged = $false
-          $isDataConnectorFolderNameWithSpace = $false
-          $playbookFilesList = @()
-          $dataConnectorFileNames = @()
-
-          $SourceDiff = $diff | ForEach-Object {
-            $currentFile = Get-ChildItem -Path $_ -File
-            $currentFileStr = $currentFile.ToString()
-            $mainTemplateChanged = $currentFileStr.ToLower().Contains("maintemplate.json")
-            $createUiDefinitionTemplateChanged = $currentFileStr.ToLower().Contains("createuidefinition.json")
-
-            if ($mainTemplateChanged -eq $true)
-            {
-              $hasmainTemplateChanged = $true
-            }
-
-            if ($createUiDefinitionTemplateChanged -eq $true)
-            {
-              $hasCreateUiDefinitionTemplateChanged = $true
-            }
-
-            $fileValue = (($currentFile.DirectoryName).Split("\")[-1])
-            $playbooksFolderIndex = $fileValue.IndexOf("Playbooks/")
-            $playbooksWithSingleFileFolderIndex = $fileValue.IndexOf("Playbooks")
-            if ($playbooksFolderIndex -gt 0 -or $playbooksWithSingleFileFolderIndex -gt 0)
-            {
-              if ($currentFileStr.Contains(".json"))
-              {
-                $hasPlaybooksChanged = $true
-                $playbookFilesList += $currentFileStr + ","
-              }
-            }
-
-            $dataConnectorFolderWithSpaceIndex = $fileValue.IndexOf("Data Connectors")
-            $dataConnectorFolderWithoutSpaceIndex = $fileValue.IndexOf("DataConnectors")
-            
-            if ($dataConnectorFolderWithSpaceIndex -gt 0 -or $dataConnectorFolderWithoutSpaceIndex -gt 0)
-            {
-              # CHANGES ARE MADE IN DATA CONNECTOR FILE
-              if ($currentFileStr.Contains("azuredeploy"))
-              {
-                $dataConnectorFileNames += $currentFileStr
-                if ($dataConnectorFolderWithSpaceIndex -gt 0)
-                {
-                  $isDataConnectorFolderNameWithSpace = $true
-                }
-                $hasDataConnectorFileChanged = $true
-              }
-            }
-            
-            $solutionIndex = $fileValue.IndexOf("Solutions/")
-            if ($solutionIndex -gt -1 -and $null -ne $solutionIndex  -and $solutionName -ne '')
-            {
-              $solutionNameWithOtherPath = $fileValue.SubString($solutionIndex + 10)
-              if ($solutionNameWithOtherPath -ne '' -and $solutionNameWithOtherPath -ne $null)
-              {
-                $headers = $solutionNameWithOtherPath -split '/', 3
-                if ($null -ne $headers[0])
-                {
-                  $sName = $headers[0]
-                }
-              }
-            }
+          try {
+            Set-PSRepository PSGallery -InstallationPolicy Trusted
+            Install-Module powershell-yaml -Force
+            ./.script/package-automation/arm-ttk-tests.ps1
+          }
+          catch {
+            Write-Error "Failed to run ARM-TTK tests: $_"
+            exit 1
           }
 
-          if ($hasPlaybooksChanged -eq $true)
-          {
-            $playbooksBasePath = "/home/runner/work/Azure-Sentinel/Azure-Sentinel/Solutions/$sName/Playbooks/"
-            $filteredPlaybookFiles = $playbookFilesList.Split(",")
-            $finalizedPlaybookFiles = @()
-            foreach($playbookFile in $filteredPlaybookFiles)
-            {
-              if ($playbookFile.Contains(".json"))
-              {
-                $fileName = $playbookFile.Replace($playbooksBasePath, '')
-                $finalizedPlaybookFiles += $fileName
-              }
-            }
-          }
-
-          if ($hasDataConnectorFileChanged -eq $true)
-          {
-            if ($isDataConnectorFolderNameWithSpace -eq $true)
-            {
-              $dataConnectorBasePath = "/home/runner/work/Azure-Sentinel/Azure-Sentinel/Solutions/$sName/Data Connectors/"
-            }
-            else
-            {
-              $dataConnectorBasePath = "/home/runner/work/Azure-Sentinel/Azure-Sentinel/Solutions/$sName/DataConnectors/"
-            }
-            
-            $finalizedDataConnectorFilesList = @()
-            foreach($dataConnectorFileItem in $dataConnectorFileNames)
-            {
-              $finalizedDataConnectorFilesList += $dataConnectorFileItem.Replace($dataConnectorBasePath, '')
-            }
-          }
-
-          Write-Output "::set-output name=solutionName::$sName"
-          Write-Output "::set-output name=mainTemplateChanged::$hasmainTemplateChanged"
-          Write-Output "::set-output name=createUiChanged::$hasCreateUiDefinitionTemplateChanged"
-          Write-Output "::set-output name=hasPlaybooksChanged::$hasPlaybooksChanged"
-          Write-Output "::set-output name=playbookFilesList::$finalizedPlaybookFiles"
-          Write-Output "::set-output name=hasDataConnectorFileChanged::$hasDataConnectorFileChanged"
-          Write-Output "::set-output name=dataConnectorFileNames::$finalizedDataConnectorFilesList"
-          Write-Output "::set-output name=isDataConnectorFolderNameWithSpace::$isDataConnectorFolderNameWithSpace"
-
-      - uses: docker/build-push-action@v2
+  run-arm-ttk:
+    needs: identify-changes
+    if: ${{ needs.identify-changes.outputs.solutionsJson != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.identify-changes.outputs.solutionsJson) }}
+    name: ARM-TTK - ${{ matrix.solutionName }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: docker/build-push-action@4f58ea79222b3b9dc2c8bbdd6debcef730109a75 # v6.9.0
         id: publishGithubPackage
         name: Run ARM-TTK
-        if: ${{ success() && steps.step1.outcome == 'success' && steps.step1.outputs.solutionName != '' && (steps.step1.outputs.hasPlaybooksChanged == 'true' || steps.step1.outputs.mainTemplateChanged == 'true' || steps.step1.outputs.createUiChanged == 'true' || steps.step1.outputs.hasDataConnectorFileChanged == 'true') }}
-        env: 
-          SolutionName: ${{ steps.step1.outputs.solutionName }}
-          mainTemplateChanged: ${{ steps.step1.outputs.mainTemplateChanged }}
-          createUiChanged: ${{ steps.step1.outputs.createUiChanged }}
-          hasPlaybooksChanged: ${{ steps.step1.outputs.hasPlaybooksChanged }}
-          playbookFilesList: ${{ steps.step1.outputs.playbookFilesList }}
-          dataConnectorFileNames: ${{ steps.step1.outputs.dataConnectorFileNames }}
-          isDataConnectorFolderNameWithSpace: ${{ steps.step1.outputs.isDataConnectorFolderNameWithSpace }}
-          hasDataConnectorFileChanged: ${{ steps.step1.outputs.hasDataConnectorFileChanged }}
         with:
           context: .
           file: ./.github/actions/Dockerfile
           push: false
+          provenance: false
           build-args: |
-            SolutionName
-            mainTemplateChanged
-            createUiChanged
-            hasPlaybooksChanged
-            playbookFilesList
-            dataConnectorFileNames
-            isDataConnectorFolderNameWithSpace
-            hasDataConnectorFileChanged
+            SolutionName=${{ matrix.solutionName }}
+            mainTemplateChanged=${{ matrix.mainTemplateChanged }}
+            createUiChanged=${{ matrix.createUiChanged }}

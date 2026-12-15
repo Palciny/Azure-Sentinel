@@ -7,7 +7,10 @@ status: Available
 requiredDataConnectors:
   - connectorId: Corelight
     dataTypes:
-      - Corelight
+      - corelight_http
+      - corelight_http_red
+      - corelight_http2
+      - corelight_http_agg
 queryFrequency: 1h
 queryPeriod: 1h
 triggerOperator: gt
@@ -19,18 +22,16 @@ relevantTechniques:
 query: |
   let threshold = 25;
   let fl_size_threshold = 10000000;
-  Corelight
-  | where EventType =~ 'http'
-  | where HttpRequestMethod in~ ('POST', 'PUT')
-  | where isempty(HttpReferrerOriginal)
-  | where tolong(HttpRequestBodyBytes) > fl_size_threshold
-  | summarize count() by UrlOriginal, SrcIpAddr, bin(TimeGenerated, 15m)
+  union isfuzzy=true corelight_http, corelight_http_agg
+  | where method in~ ('POST', 'PUT')
+  | where isempty(referrer)
+  | where tolong(request_body_len) > fl_size_threshold
+  | summarize count() by uri, id_orig_h, bin(TimeGenerated, 15m)
   | where count_ > threshold
-  | extend IPCustomEntity = SrcIpAddr
 entityMappings:
   - entityType: IP
     fieldMappings:
       - identifier: Address
-        columnName: IPCustomEntity
-version: 1.0.0
+        columnName: id_orig_h
+version: 2.2.0
 kind: Scheduled

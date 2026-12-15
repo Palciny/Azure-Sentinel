@@ -1,7 +1,7 @@
 Parser:
   Title: Process Terminate Event ASIM parser for Windows Security Events
-  Version: '0.2.0'
-  LastUpdated: FeAprb 30, 2022
+  Version: '0.3.0'
+  LastUpdated: Oct 2, 2026
 Product:
   Name: Security Events 
 Normalization:
@@ -41,13 +41,13 @@ ParserParams:
   - Name: parentprocess_has_any
     Type: dynamic
     Default: dynamic([])
-  - Name: actorusername
+  - Name: actorusername_has
     Type: string
     Default: '*'
   - Name: dvcipaddr_has_any_prefix
     Type: dynamic
     Default: dynamic([])
-  - Name: dvcname_has_any
+  - Name: dvchostname_has_any
     Type: dynamic
     Default: dynamic([])
   - Name: eventtype
@@ -74,8 +74,8 @@ ParserQuery: |
     and (array_length(commandline_has_all)==0 or CommandLine has_all (commandline_has_all)) 
     and (array_length(commandline_has_any_ip_prefix)==0 or has_any_ipv4_prefix(CommandLine, commandline_has_any_ip_prefix) ) 
     and (array_length(targetprocess_has_any)==0 or ProcessName has_any (targetprocess_has_any)) 
-    and (actorusername=='*' or SubjectAccount has actorusername)  
-    and (array_length(dvcname_has_any)==0 or Computer has_any (dvcname_has_any))   
+    and (actorusername_has=='*' or SubjectAccount has actorusername_has)  
+    and (array_length(dvchostname_has_any)==0 or Computer has_any (dvchostname_has_any))   
     // --------------------------------------------------------------------------------------
     // -- Map
     | extend
@@ -98,8 +98,8 @@ ParserQuery: |
         DvcHostname = Computer,
         DvcOs = "Windows",
       // Users
-        ActorUserId = SubjectUserSid,
-        ActorUserIdType = "SID",
+        ActorUserIdType = iff (SubjectUserSid <> "S-1-0-0", "SID", ""),
+        ActorUserId = iff (SubjectUserSid <> "S-1-0-0", SubjectUserSid, ""),  
         ActorUsername = iff (SubjectDomainName == '-', SubjectUserName, SubjectAccount),
         ActorUsernameType = iff(SubjectDomainName == '-','Simple', 'Windows'),
         ActorSessionId = SubjectLogonId,

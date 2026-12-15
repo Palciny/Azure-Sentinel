@@ -6,7 +6,7 @@
     "config": {
       "isWizard": false,
       "basics": {
-        "description": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/GitHub.svg\"width=\"75px\"height=\"75px\">\n\n**Note:** _There may be [known issues](https://aka.ms/sentinelsolutionsknownissues) pertaining to this Solution, please refer to them before installing._\n\nThe [GitHub](https://github.com/) Solution for Microsoft Sentinel enables you to easily ingest events and logs from GitHub to Microsoft Sentinel using GitHub audit log API and  webhooks. This enables you to view and analyze this data in your workbooks, query it to create custom alerts, and incorporate it to improve your investigation process, giving you more insight into your platform security.\r\n \r\n **Underlying Microsoft Technologies used:** \r\n \r\n This solution takes a dependency on the following technologies, and some of these dependencies either may be in [Preview](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) state or might result in additional ingestion or operational costs:\r\n \r\n 1. [Codeless Connector Platform (CCP) (used in GitHub Enterprise Audit Log data connector)](https://docs.microsoft.com/azure/sentinel/create-codeless-connector?tabs=deploy-via-arm-template%2Cconnect-via-the-azure-portal) \r\n \r\n 2. [Azure Functions ](https://azure.microsoft.com/services/functions/#overview)\n\n**Data Connectors:** 2, **Parsers:** 4, **Workbooks:** 2, **Analytic Rules:** 12, **Hunting Queries:** 8\n\n[Learn more about Microsoft Sentinel](https://aka.ms/azuresentinel) | [Learn more about Solutions](https://aka.ms/azuresentinelsolutionsdoc)",
+        "description": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/GitHub.svg\"width=\"75px\"height=\"75px\">\n\n**Note:** Please refer to the following before installing the solution: \n\n• Review the solution [Release Notes](https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/GitHub/ReleaseNotes.md)\n\n • There may be [known issues](https://aka.ms/sentinelsolutionsknownissues) pertaining to this Solution, please refer to them before installing.\n\nThe [GitHub](https://github.com/) Enterprise Audit Log solution for Microsoft Sentinel enables you to ingest GitHub Audit Logs into Microsoft Sentinel using the GitHub Enterprise Audit Log API, to view the data in Workbooks, query it to create custom alerts, and improve your investigation process. The solution also includes 13 XDR Detection rules for Microsoft Defender XDR.\n\n**Underlying Microsoft Technologies used:**\n\nThis solution takes a dependency on the following technologies, and some of these dependencies either may be in [Preview](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) state or might result in additional ingestion or operational costs\n- [Azure Monitor HTTP Data Collector API](https://docs.microsoft.com/azure/azure-monitor/logs/data-collector-api)\n- [Azure Functions](https://azure.microsoft.com/services/functions/#overview)\n\n**Data Connectors:** 5, **Parsers:** 5, **Workbooks:** 2, **Analytic Rules:** 14, **XDR Detections:** 13, **Hunting Queries:** 8\n\n[Learn more about Microsoft Sentinel](https://aka.ms/azuresentinel) | [Learn more about Solutions](https://aka.ms/azuresentinelsolutionsdoc)",
         "subscription": {
           "resourceProviders": [
             "Microsoft.OperationsManagement/solutions",
@@ -52,6 +52,54 @@
     ],
     "steps": [
       {
+        "name": "contentSelection",
+        "label": "Content selection",
+        "elements": [
+          {
+            "name": "DeployAnalyticsRule",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployAnalyticsRule",
+            "defaultValue": true,
+            "toolTip": "Deploy the Microsoft Sentinel analytic rules carried by this solution (ContentKind AnalyticsRule and its AnalyticsRuleTemplate registration face)."
+          },
+          {
+            "name": "DeployWorkbook",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployWorkbook",
+            "defaultValue": true,
+            "toolTip": "Deploy the Microsoft Sentinel workbook content and its Content Hub registration carried by this solution (ContentKind Workbook and WorkbookTemplate)."
+          },
+          {
+            "name": "DeployDataConnector",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployDataConnector",
+            "defaultValue": true,
+            "toolTip": "Deploy the data connectors carried by this solution, together with their metadata and catalog entries (ContentKind DataConnector, ResourceDataConnector and DataType)."
+          },
+          {
+            "name": "DeployCustomDetection",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployCustomDetection",
+            "defaultValue": false,
+            "toolTip": "Deploy the XDR-native custom detection resources and their Content Hub registrations (ContentKind CustomDetection and CustomDetectionTemplate). Independent of DeployAnalyticsRule: both kinds can be selected together. Existing analytic-rule instances are not disabled or removed. CD enabled or disabled status is controlled separately from this deployment switch."
+          },
+          {
+            "name": "DeployHuntingQuery",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployHuntingQuery",
+            "defaultValue": true,
+            "toolTip": "Deploy the Microsoft Sentinel hunting queries carried by this solution."
+          },
+          {
+            "name": "DeployParser",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployParser",
+            "defaultValue": true,
+            "toolTip": "Deploy the parsers and their registrations carried by this solution."
+          }
+        ]
+      },
+      {
         "name": "dataconnectors",
         "label": "Data Connectors",
         "bladeTitle": "Data Connectors",
@@ -60,23 +108,57 @@
             "name": "dataconnectors1-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "This Solution installs two data connector for GitHub. You can get GitHub custom log data in your Microsoft Sentinel workspace. Configure and enable any of these data connectors in the Data Connector gallery after this Solution deploys."
+              "text": "This Solution installs the data connector for GitHub Enterprise Audit Log (via Azure Storage). You can get GitHub Enterprise Audit Log (via Azure Storage) data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
+            }
+          },
+          {
+            "name": "dataconnectors-link1",
+            "type": "Microsoft.Common.TextBlock",
+            "options": {
+              "link": {
+                "label": "Learn more about connecting data sources",
+                "uri": "https://docs.microsoft.com/azure/sentinel/connect-data-sources"
+              }
             }
           },
           {
             "name": "dataconnectors2-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "1.GitHub Enterprise Audit Log: This data connector provides the capability to ingest GitHub audit logs into Microsoft Sentinel. By connecting GitHub audit logs into Microsoft Sentinel, you can view this data in workbooks, use it to create custom alerts, and improve your investigation process."
+              "text": "This Solution installs the data connector for GitHub Enterprise Audit Log (via Codeless Connector Framework). You can get GitHub Enterprise Audit Log (via Codeless Connector Framework) data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
             }
           },
-		  {
+          {
+            "name": "dataconnectors-link2",
+            "type": "Microsoft.Common.TextBlock",
+            "options": {
+              "link": {
+                "label": "Learn more about connecting data sources",
+                "uri": "https://docs.microsoft.com/azure/sentinel/connect-data-sources"
+              }
+            }
+          },
+          {
             "name": "dataconnectors3-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "2. GitHub (using Webhooks): This data connector provides the capability to ingest GitHub subscribed events into Microsoft Sentinel using webhooks."
-			}
-		  },
+              "text": "This Solution installs the data connector for GitHub. You can get GitHub custom log data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
+            }
+          },
+          {
+            "name": "dataconnectors4-text",
+            "type": "Microsoft.Common.TextBlock",
+            "options": {
+              "text": "This Solution installs the data connector for GitHub. You can get GitHub custom log data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
+            }
+          },
+          {
+            "name": "dataconnectors5-text",
+            "type": "Microsoft.Common.TextBlock",
+            "options": {
+              "text": "This Solution installs the data connector for GitHub. You can get GitHub custom log data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
+            }
+          },
           {
             "name": "dataconnectors-parser-text",
             "type": "Microsoft.Common.TextBlock",
@@ -85,7 +167,7 @@
             }
           },
           {
-            "name": "dataconnectors-link2",
+            "name": "dataconnectors-link5",
             "type": "Microsoft.Common.TextBlock",
             "options": {
               "link": {
@@ -109,7 +191,7 @@
             "name": "workbooks-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "This Microsoft Sentinel Solution installs workbooks. Workbooks provide a flexible canvas for data monitoring, analysis, and the creation of rich visual reports within the Azure portal. They allow you to tap into one or many data sources from Microsoft Sentinel and combine them into unified interactive experiences."
+              "text": "This solution installs workbook(s) to help you gain insights into the telemetry collected in Microsoft Sentinel. After installing the solution, start using the workbook in Manage solution view."
             }
           },
           {
@@ -121,6 +203,34 @@
                 "uri": "https://docs.microsoft.com/azure/sentinel/tutorial-monitor-your-data"
               }
             }
+          },
+          {
+            "name": "workbook1",
+            "type": "Microsoft.Common.Section",
+            "label": "GitHub Security",
+            "elements": [
+              {
+                "name": "workbook1-text",
+                "type": "Microsoft.Common.TextBlock",
+                "options": {
+                  "text": "Gain insights to GitHub activities that may be interesting for security."
+                }
+              }
+            ]
+          },
+          {
+            "name": "workbook2",
+            "type": "Microsoft.Common.Section",
+            "label": "GithubWorkbook",
+            "elements": [
+              {
+                "name": "workbook2-text",
+                "type": "Microsoft.Common.TextBlock",
+                "options": {
+                  "text": "Gain insights to GitHub activities that may be interesting for security."
+                }
+              }
+            ]
           }
         ]
       },
@@ -153,7 +263,7 @@
           {
             "name": "analytic1",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - A payment method was removed",
+            "label": "GitHub - A payment method was removed",
             "elements": [
               {
                 "name": "analytic1-text",
@@ -181,7 +291,7 @@
           {
             "name": "analytic3",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - Oauth application - a client secret was removed",
+            "label": "GitHub - Oauth application - a client secret was removed",
             "elements": [
               {
                 "name": "analytic3-text",
@@ -195,7 +305,7 @@
           {
             "name": "analytic4",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - Repository was created",
+            "label": "GitHub - Repository was created",
             "elements": [
               {
                 "name": "analytic4-text",
@@ -209,7 +319,7 @@
           {
             "name": "analytic5",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - Repository was destroyed",
+            "label": "GitHub - Repository was destroyed",
             "elements": [
               {
                 "name": "analytic5-text",
@@ -237,7 +347,7 @@
           {
             "name": "analytic7",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - User visibility Was changed",
+            "label": "GitHub - User visibility Was changed",
             "elements": [
               {
                 "name": "analytic7-text",
@@ -251,7 +361,7 @@
           {
             "name": "analytic8",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - User was added to the organization",
+            "label": "GitHub - User was added to the organization",
             "elements": [
               {
                 "name": "analytic8-text",
@@ -265,7 +375,7 @@
           {
             "name": "analytic9",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - User was blocked",
+            "label": "GitHub - User was blocked",
             "elements": [
               {
                 "name": "analytic9-text",
@@ -279,7 +389,7 @@
           {
             "name": "analytic10",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - User was invited to the repository",
+            "label": "GitHub - User was invited to the repository",
             "elements": [
               {
                 "name": "analytic10-text",
@@ -293,7 +403,7 @@
           {
             "name": "analytic11",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - pull request was created",
+            "label": "GitHub - pull request was created",
             "elements": [
               {
                 "name": "analytic11-text",
@@ -307,13 +417,41 @@
           {
             "name": "analytic12",
             "type": "Microsoft.Common.Section",
-            "label": "(Preview) GitHub - pull request was merged",
+            "label": "GitHub - pull request was merged",
             "elements": [
               {
                 "name": "analytic12-text",
                 "type": "Microsoft.Common.TextBlock",
                 "options": {
                   "text": "Detect activities when a pull request was merged. This query runs every day and its severity is Medium."
+                }
+              }
+            ]
+          },
+          {
+            "name": "analytic13",
+            "type": "Microsoft.Common.Section",
+            "label": "NRT GitHub Two Factor Auth Disable",
+            "elements": [
+              {
+                "name": "analytic13-text",
+                "type": "Microsoft.Common.TextBlock",
+                "options": {
+                  "text": "Two-factor authentication is a process where a user is prompted during the sign-in process for an additional form of identification, such as to enter a code on their cellphone or to provide a fingerprint scan. Two factor authentication reduces the risk of account takeover. Attacker will want to disable such security tools in order to go undetected. "
+                }
+              }
+            ]
+          },
+          {
+            "name": "analytic14",
+            "type": "Microsoft.Common.Section",
+            "label": "GitHub Security Vulnerability in Repository",
+            "elements": [
+              {
+                "name": "analytic14-text",
+                "type": "Microsoft.Common.TextBlock",
+                "options": {
+                  "text": "This alerts when there is a new security vulnerability in a GitHub repository."
                 }
               }
             ]
@@ -329,7 +467,7 @@
             "name": "huntingqueries-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "This solution installs the following hunting queries. After installing the solution, run these hunting queries to hunt for threats in Manage solution view."
+              "text": "This solution installs the following hunting queries. After installing the solution, run these hunting queries to hunt for threats in Manage solution view. "
             }
           },
           {
@@ -460,7 +598,13 @@
     "outputs": {
       "workspace-location": "[first(map(filter(basics('getLAWorkspace').value, (filter) => and(contains(toLower(filter.id), toLower(resourceGroup().name)),equals(filter.name,basics('workspace')))), (item) => item.location))]",
       "location": "[location()]",
-      "workspace": "[basics('workspace')]"
+      "workspace": "[basics('workspace')]",
+      "DeployAnalyticsRule": "[steps('contentSelection').DeployAnalyticsRule]",
+      "DeployWorkbook": "[steps('contentSelection').DeployWorkbook]",
+      "DeployDataConnector": "[steps('contentSelection').DeployDataConnector]",
+      "DeployCustomDetection": "[steps('contentSelection').DeployCustomDetection]",
+      "DeployHuntingQuery": "[steps('contentSelection').DeployHuntingQuery]",
+      "DeployParser": "[steps('contentSelection').DeployParser]"
     }
   }
 }

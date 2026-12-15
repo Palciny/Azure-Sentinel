@@ -1,0 +1,327 @@
+{
+    "name": "CybleVisionAlerts",
+    "apiVersion": "2022-09-01-preview",
+    "type": "Microsoft.SecurityInsights/dataConnectorDefinitions",
+    "location": "{{location}}",
+    "kind": "Customizable",
+    "availability": {
+        "isPreview": true
+    },
+    "properties": {
+        "connectorUiConfig": {
+            "title": "Cyble Vision Alerts",
+            "publisher": "Cyble",
+            "id": "CybleVisionAlerts",
+            "descriptionMarkdown": "The **Cyble Vision Alerts** CCF Data Connector enables Ingestion of Threat Alerts from Cyble Vision into Microsoft Sentinel using the Codeless Connector Framework Connector. It collects alert data via API, normalizes it, and stores it in a custom table for advanced detection, correlation, and response.",
+            "graphQueriesTableName": "CybleVisionAlerts_CL",
+            "graphQueries": [
+                {
+                    "metricName": "Total Alerts received",
+                    "legend": "Alerts",
+                    "baseQuery": "{{graphQueriesTableName}}"
+                }
+            ],
+            "sampleQueries": [
+                {
+                    "description": "Get Sample of Cyble Vision Alerts",
+                    "query": "{{graphQueriesTableName}}\n | take 10"
+                }
+            ],
+            "dataTypes": [
+                {
+                    "name": "CybleVisionAlerts_CL",
+                    "lastDataReceivedQuery": "{{graphQueriesTableName}}\n | where TimeGenerated > ago(7d) | summarize Time = max(TimeGenerated)\n | where isnotempty(Time)"
+                }
+            ],
+            "connectivityCriteria": [
+                {
+                    "type": "HasDataConnectors"
+                }
+            ],
+            "permissions": {
+                "resourceProvider": [
+                    {
+                        "provider": "Microsoft.OperationalInsights/workspaces",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
+                        "providerDisplayName": "Workspace",
+                        "scope": "Workspace",
+                        "requiredPermissions": {
+                            "write": true,
+                            "read": true,
+                            "delete": true
+                        }
+                    }
+                ],
+                "customs": [
+                    {
+                        "name": "Cyble Vision API token",
+                        "description": "An API Token from Cyble Vision Platform is required."
+                    }
+                ]
+            },
+            "instructionSteps": [
+                {
+                    "title": "Step 1 - Generating API Token from Cyble Platform",
+                    "description": "Navigate to [Cyble Platform](https://cyble.ai/utilities/access-apis) and log in using your Cyble Vision credentials.\n\nOnce logged in, go to the left-hand panel and scroll down to **Utilities**. Click on **Access APIs**. On the top-right corner of the page, click the **+ (Add)** icon to generate a new API key. Provide an alias (a friendly name for your key) and click **Generate**. Copy the generated API token and store it securely."
+                },
+                {
+                    "title": "STEP 2 - Configure the Data Connector",
+                    "description": "Return to Microsoft Sentinel and open the **Cyble Vision Alerts** data connector configuration page. Paste your Cyble API Token into the **API Token** field under 'API Details'.",
+                    "instructions": [
+                        {
+                            "type": "Textbox",
+                            "parameters": {
+                                "label": "API Token",
+                                "placeholder": "Enter your API Token",
+                                "type": "password",
+                                "name": "ApiToken"
+                            }
+                        },
+                        {
+                            "type": "Textbox",
+                            "parameters": {
+                                "label": "Query Interval (in minutes)",
+                                "placeholder": "Enter Time in Minutes (e.g., 10)",
+                                "type": "Textbox",
+                                "name": "querywindow"
+                            }
+                        },
+                        {
+                            "type": "Dropdown",
+                            "parameters": {
+                                "label": "Services",
+                                "name": "services",
+                                "placeholder": "Select services",
+                                "isMultiSelect": true,
+                                "required": true,
+                                "defaultAllSelected": false,
+                                "description": "Select the services for which you want to ingest alerts. Empty services will result in all alerts types being ingested.",
+                                "options": [
+                                    {
+                                        "key": "ssl_expiry",
+                                        "text": "Asset SSL Expiry"
+                                    },
+                                    {
+                                        "key": "assets",
+                                        "text": "Assets"
+                                    },
+                                    {
+                                        "key": "botnet",
+                                        "text": "BotShield"
+                                    },
+                                    {
+                                        "key": "cloud_storage",
+                                        "text": "Cloud Storage"
+                                    },
+                                    {
+                                        "key": "bit_bucket",
+                                        "text": "Code Analysis - Bitbucket"
+                                    },
+                                    {
+                                        "key": "docker",
+                                        "text": "Code Analysis - Docker Hub"
+                                    },
+                                    {
+                                        "key": "github",
+                                        "text": "Code Analysis - Github"
+                                    },
+                                    {
+                                        "key": "postman",
+                                        "text": "Code Analysis - Postman"
+                                    },
+                                    {
+                                        "key": "compromised_cards",
+                                        "text": "Compromised Cards"
+                                    },
+                                    {
+                                        "key": "compromised_endpoints_cookies",
+                                        "text": "Compromised Cookies"
+                                    },
+                                    {
+                                        "key": "stealer_logs",
+                                        "text": "Compromised Endpoints"
+                                    },
+                                    {
+                                        "key": "compromised_files",
+                                        "text": "Compromised Files"
+                                    },
+                                    {
+                                        "key": "news_feed",
+                                        "text": "Cyber Newsfeed"
+                                    },
+                                    {
+                                        "key": "cyber_crime_forums",
+                                        "text": "Cybercrime Forum Mentions"
+                                    },
+                                    {
+                                        "key": "cyble_research_labs",
+                                        "text": "Cyble Research Labs"
+                                    },
+                                    {
+                                        "key": "advisory",
+                                        "text": "Cyble Research Labs Advisory"
+                                    },
+                                    {
+                                        "key": "darkweb_marketplaces",
+                                        "text": "Darkweb Marketplaces"
+                                    },
+                                    {
+                                        "key": "darkweb_data_breaches",
+                                        "text": "Data Exposures"
+                                    },
+                                    {
+                                        "key": "defacement_content",
+                                        "text": "Defacement Content"
+                                    },
+                                    {
+                                        "key": "defacement_keyword",
+                                        "text": "Defacement Keyword"
+                                    },
+                                    {
+                                        "key": "defacement_url",
+                                        "text": "Defacement URL"
+                                    },
+                                    {
+                                        "key": "discord",
+                                        "text": "Discord"
+                                    },
+                                    {
+                                        "key": "domain_expiry",
+                                        "text": "Domain Expiry"
+                                    },
+                                    {
+                                        "key": "hacktivism",
+                                        "text": "Hacktivism"
+                                    },
+                                    {
+                                        "key": "i2p",
+                                        "text": "I2P Links"
+                                    },
+                                    {
+                                        "key": "iocs",
+                                        "text": "IoCs"
+                                    },
+                                    {
+                                        "key": "ip_risk_score",
+                                        "text": "IP Risk Score"
+                                    },
+                                    {
+                                        "key": "vulnerability",
+                                        "text": "Issues Catalog"
+                                    },
+                                    {
+                                        "key": "new_vulnerability",
+                                        "text": "Network Vulnerabilities - CVEs"
+                                    },
+                                    {
+                                        "key": "new_port",
+                                        "text": "New Ports"
+                                    },
+                                    {
+                                        "key": "flash_report",
+                                        "text": "News Flash"
+                                    },
+                                    {
+                                        "key": "osint",
+                                        "text": "OSINT"
+                                    },
+                                    {
+                                        "key": "ot_ics",
+                                        "text": "OT/ICS"
+                                    },
+                                    {
+                                        "key": "pastebin",
+                                        "text": "Pastesite"
+                                    },
+                                    {
+                                        "key": "product_vulnerability",
+                                        "text": "Vulnerability Intelligence"
+                                    },
+                                    {
+                                        "key": "ransomware_updates",
+                                        "text": "Ransomware Incidents"
+                                    },
+                                    {
+                                        "key": "darkweb_ransomware",
+                                        "text": "Ransomware Leaks"
+                                    },
+                                    {
+                                        "key": "subdomains",
+                                        "text": "Subdomains"
+                                    },
+                                    {
+                                        "key": "telegram_mentions",
+                                        "text": "Telegram Mentions"
+                                    },
+                                    {
+                                        "key": "tor_links",
+                                        "text": "Tor Links"
+                                    },
+                                    {
+                                        "key": "web_applications",
+                                        "text": "Web Application Discovery"
+                                    },
+                                    {
+                                        "key": "executive_monitoring",
+                                        "text": "Executive Monitoring"
+                                    },
+                                    {
+                                        "key": "physical_threats",
+                                        "text": "Physical Threats"
+                                    },
+                                    {
+                                        "key": "leaked_credentials",
+                                        "text": "Leaked Credentials"
+                                    },
+                                    {
+                                        "key": "inventory",
+                                        "text": "Inventory"
+                                    },
+                                    {
+                                        "key": "potential_file_leaks",
+                                        "text": "Potential File Leaks"
+                                    },
+                                    {
+                                        "key": "security_posture",
+                                        "text": "Security Posture"
+                                    },
+                                    {
+                                        "key": "phishing",
+                                        "text": "Phishing Monitoring"
+                                    },
+                                    {
+                                        "key": "suspicious_domains",
+                                        "text": "Suspicious Domains"
+                                    },
+                                    {
+                                        "key": "domain_watchlist",
+                                        "text": "Domain Watchlist"
+                                    },
+                                    {
+                                        "key": "social_media_monitoring",
+                                        "text": "Social Media Monitoring"
+                                    },
+                                    {
+                                        "key": "malicious_ads",
+                                        "text": "Malicious Ads"
+                                    },
+                                    {
+                                        "key": "mobile_apps",
+                                        "text": "Mobile Apps"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "ConnectionToggleButton",
+                            "parameters": {
+                                "connectLabel": "Connect",
+                                "name": "toggle"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

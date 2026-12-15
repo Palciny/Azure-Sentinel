@@ -1,0 +1,80 @@
+{
+  "name": "IllumioInsightsSummary_CL",
+  "type": "Microsoft.OperationalInsights/workspaces/tables",
+  "apiVersion": "2022-10-01",
+  "tags": {
+    "DataSource": "IllumioInsightsSummary",
+    "Category": "SecurityInsights",
+    "CreatedFrom": "DCR-StreamDeclaration",
+    "Method": "CustomTransformation"
+  },
+  "properties": {
+    "retentionInDays": 180,
+    "schema": {
+      "name": "IllumioInsightsSummary_CL",
+      "description": "Illumio Insights Summary reports containing security insights and threat analysis data",
+      "columns": [
+        {
+          "name": "TimeGenerated",
+          "type": "datetime",
+            "description": "Ingested Time" 
+        },
+        {
+          "name": "ReportId",
+          "type": "string",
+          "description": "Unique Report Identifier" 
+        },
+        {
+          "name": "SummaryStartDate",
+          "type": "string",
+          "description": "Start date of the investigation" 
+        },
+        {
+          "name": "SummaryEndDate",
+          "type": "string",
+          "description": "End date for the investigation" 
+        },
+        {
+          "name": "ComparisonStartDate",
+          "type": "string",
+          "description": "Comparision start date for the investigation" 
+        },
+        {
+          "name": "ComparisonEndDate",
+          "type": "string",
+          "description": "Comparision end date for the investigation" 
+        },
+        {
+          "name": "CreatedAt",
+          "type": "long",
+          "description": "Report created time"
+        },
+        {
+          "name": "Persona",
+          "type": "string",
+          "description": "Report Persona"
+        },
+        {
+          "name": "DataSources",
+          "type": "dynamic",
+          "description": "Data sources for the report" 
+        },
+        {
+          "name": "ReportPayload",
+          "type": "dynamic",
+          "description": "Illumio Insights Agent Threat Report" 
+        },
+        {
+          "name": "IllumioTenantId",
+          "type": "string",
+          "description": "Report tenant id" 
+        },
+        {
+          "name": "Tags",
+          "type": "dynamic",
+          "description": "Report Tags" 
+        }
+      ]
+    }
+  }
+}

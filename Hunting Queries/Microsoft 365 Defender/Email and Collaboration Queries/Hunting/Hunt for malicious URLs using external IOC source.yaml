@@ -1,0 +1,31 @@
+id: 57f95ba7-938d-4a76-b411-c01034c0d167
+name: Hunt for malicious URLs using external IOC source
+description: |
+  This query helps hunt for emails with malicious URLs based on external IOC source
+description-detailed: |
+  This query helps hunt for emails with malicious URLs based on URLs from external IOC source using Defender for Office 365 and Advance hunting in Microsoft Defender XDR
+  Reference - https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-best-practices#ingest-data-from-external-sources
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - EmailUrlInfo
+  - EmailEvents
+tactics:
+  - InitialAccess
+relevantTechniques:
+  - T1566
+query: |
+  // URL domains matched against a public compromised domains list (the URLhaus text_online download was retired in October 2026)
+  let domains = (externaldata(domain: string)
+  [@"https://netapi.com/api2/?method=compromised&dataset_type=url"]
+  with (format="txt"))
+  | where domain !startswith "#"
+  | project UrlDomain = tolower(domain);
+  domains
+  | join (EmailUrlInfo
+  | where Timestamp > ago(2h) 
+  | extend UrlDomain = tolower(UrlDomain)
+  ) on UrlDomain
+  |join EmailEvents on NetworkMessageId
+  |project Timestamp, NetworkMessageId, Url, UrlLocation, UrlDomain, SenderFromAddress, SenderDisplayName, SenderIPv4, Subject,RecipientEmailAddress, RecipientObjectId, LatestDeliveryAction, ThreatNames, ThreatTypes, DetectionMethods, DeliveryAction,ReportId
+version: 1.0.1

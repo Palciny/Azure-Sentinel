@@ -7,7 +7,7 @@ status: Available
 requiredDataConnectors:
   - connectorId: Corelight
     dataTypes:
-      - Corelight
+      - corelight_smtp
 queryFrequency: 1h
 queryPeriod: 1h
 triggerOperator: gt
@@ -17,21 +17,21 @@ tactics:
 relevantTechniques:
   - T1566 
 query: |
-  Corelight
-  | where EventType =~ 'smtp'
-  | where Subject hasprefix  @'\=?utf-16'
-  | summarize recipients = dcount(To)
+  corelight_smtp
+  | where subject hasprefix @'\=?utf-16'
+  | mv-expand to_recipient = todynamic(to_) to typeof(string)
+  | summarize recipients = dcount(to_recipient)
   | extend k = 1
-  | join (Corelight
-          | where Subject hasprefix  @'\=?utf-16'
-          | summarize by To
+  | join (corelight_smtp
+          | where subject hasprefix @'\=?utf-16'
+          | mv-expand to_recipient = todynamic(to_) to typeof(string)
+          | summarize by to_recipient
           | extend k = 1) on k
   | where recipients > 1
-  | extend MailCustomEntity = To
 entityMappings:
   - entityType: MailMessage
     fieldMappings:
       - identifier: Recipient
-        columnName: MailCustomEntity
-version: 1.0.0
+        columnName: to_recipient
+version: 2.2.0
 kind: Scheduled

@@ -13,38 +13,56 @@ requiredDataConnectors:
   - connectorId: AzureFirewall
     dataTypes: 
       - AzureDiagnostics
+      - AZFWApplicationRule
+      - AZFWNetworkRule
 queryFrequency: 1h
-queryPeriod: 1h
+queryPeriod: 1d
 triggerOperator: gt
-triggerThreshold: 1
+triggerThreshold: 0
 tactics:
   - Discovery
+  - Reconnaissance
 relevantTechniques:
   - T1046
+  - T1595.001
 query: |
-  let RunTime = 1h;
-  let StartRunTime = 1d;
-  let EndRunTime = StartRunTime - RunTime;
-  let MinimumDifferentHostsThreashold = 200;
-  let ExcludedPorts = dynamic([80, 443]);
+  let MinimumDifferentHostsThreshold = 200;
+  let ExcludedPorts = dynamic([80 , 443]);
   let BinTime = 30s;
-  AzureDiagnostics
-  | where TimeGenerated  between (ago(StartRunTime) .. ago(EndRunTime))
+  union isfuzzy=true(
+  AZFWApplicationRule
+  | where DestinationPort !in (ExcludedPorts)
+  | summarize AlertTimedCountHostsInBinTime = make_set(Fqdn) by SourceIp, bin(TimeGenerated, BinTime), DestinationPort
+  | where array_length(AlertTimedCountHostsInBinTime) > MinimumDifferentHostsThreshold
+  | mv-expand Fqdn = AlertTimedCountHostsInBinTime),
+  (AZFWNetworkRule
+  | extend Fqdn = DestinationIp
+  | where DestinationPort !in (ExcludedPorts)
+  | summarize AlertTimedCountHostsInBinTime = make_set(Fqdn) by SourceIp, bin(TimeGenerated, BinTime), DestinationPort
+  | where array_length(AlertTimedCountHostsInBinTime) > MinimumDifferentHostsThreshold
+  | mv-expand Fqdn = AlertTimedCountHostsInBinTime),
+  (AzureDiagnostics
   | where OperationName == "AzureFirewallApplicationRuleLog" or OperationName == "AzureFirewallNetworkRuleLog"
-  | parse msg_s with * "from " srcip ":" srcport " to " dsturl ":" dstport
-  | where dstport !in (ExcludedPorts)
-  | where isnotempty(dsturl) and isnotempty(srcip) and isnotempty(dstport)
-  | summarize AlertTimedCountHostsInBinTime = dcount(dsturl) by srcip, bin(TimeGenerated, BinTime), dstport, dsturl
-  | where AlertTimedCountHostsInBinTime > MinimumDifferentHostsThreashold
-  | extend IPCustomEntity = srcip, URLCustomEntity = dsturl
+  | parse msg_s with * "from " SourceIp ":" SourcePort:int " to " Fqdn ":" DestinationPort:int ". " * "Action: " Action "." *
+  | where DestinationPort !in (ExcludedPorts)
+  | where isnotempty(Fqdn) and isnotempty(SourceIp) and isnotempty(DestinationPort)
+  | summarize AlertTimedCountHostsInBinTime = make_set(Fqdn) by SourceIp, bin(TimeGenerated, BinTime), DestinationPort
+  | where array_length(AlertTimedCountHostsInBinTime) > MinimumDifferentHostsThreshold
+  | mv-expand Fqdn = AlertTimedCountHostsInBinTime)
+  | project bin(TimeGenerated, BinTime), SourceIp, DestinationPort, AlertTimedCountHostsInBinTime, Fqdn
 entityMappings:
   - entityType: IP
     fieldMappings:
       - identifier: Address
-        columnName: IPCustomEntity
+        columnName: SourceIp
   - entityType: URL
     fieldMappings:
       - identifier: Url
-        columnName: URLCustomEntity
-version: 1.0.0
+        columnName: Fqdn
+customDetails:
+  DestinationPort: DestinationPort
+alertDetailsOverride:
+  alertDisplayNameFormat: 'Port Sweep Detected from {{SourceIp}} on Port {{DestinationPort}}'
+  alertDescriptionFormat: 'Source IP {{SourceIp}} has scanned {{AlertTimedCountHostsInBinTime}} different hosts on port {{DestinationPort}} within a short time frame, which may indicate reconnaissance activity.'
+version: 1.2.3
 kind: Scheduled

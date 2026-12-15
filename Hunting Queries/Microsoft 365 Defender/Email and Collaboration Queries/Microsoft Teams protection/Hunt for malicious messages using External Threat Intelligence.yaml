@@ -1,0 +1,33 @@
+id: 4dcb872f-9b39-4b95-8f30-3664f9f70dc2
+name: Hunt for malicious messages using External Threat Intelligence
+description: |
+  This query helps hunt for Teams messages with malicious URLs based on external Threat Intelligence source
+description-detailed: |
+  This query helps hunt for Teams messages with malicious URLs based on external Threat Intelligence source using Microsoft Defender for Office 365 and Advance hunting in Microsoft Defender XDR
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - MessageUrlInfo
+  - MessageEvents
+  - UrlClickEvents
+tactics:
+  - InitialAccess
+relevantTechniques:
+  - T1566
+query: |
+  // This query helps hunt for Teams messages with malicious URLs based on external IOC source
+  // URL domains matched against a public compromised domains list (the URLhaus text_online download was retired in October 2026)
+  let domains = (externaldata(domain: string)
+  [@"https://netapi.com/api2/?method=compromised&dataset_type=url"]
+  with (format="txt"))
+  | where domain !startswith "#"
+  | project UrlDomain = tolower(domain);
+  domains
+  | join (MessageUrlInfo
+  | where Timestamp > ago(14d) 
+  | extend UrlDomain = tolower(UrlDomain)
+  ) on UrlDomain
+  |join MessageEvents on TeamsMessageId
+  //|join UrlClickEvents on Url
+  |project Timestamp, TeamsMessageId, Url, UrlDomain, SenderEmailAddress, SenderDisplayName, RecipientDetails,ThreatTypes, DetectionMethods, DeliveryAction,IsExternalThread, IsOwnedThread//, AccountUpn, ActionType, AppName, AppVersion, Workload
+version: 1.0.1

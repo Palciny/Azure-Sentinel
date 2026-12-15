@@ -5,7 +5,7 @@ description: |
   A sudden increase in data transferred to unknown public networks is an indication of data exfiltration attempts and should be investigated.
   The higher the score, the further it is from the baseline value.
   The output is aggregated to provide summary view of unique source IP to destination IP address and port bytes sent traffic observed in the flagged anomaly hour.
-  The source IP addresses which were sending less than bytessentperhourthreshold have been exluded whose value can be adjusted as needed .
+  The source IP addresses which were sending less than bytessentperhourthreshold have been excluded whose value can be adjusted as needed .
   You may have to run queries for individual source IP addresses from SourceIPlist to determine if anything looks suspicious'
 severity: Medium
 requiredDataConnectors:
@@ -105,20 +105,19 @@ query: |
   | project DeviceVendor, AnomalyHour,TimeGeneratedMax, SourceIP, DestinationIPList, DestinationPortList, TotalSentBytesinMB, TotalReceivedBytesinMB, TotalBytesSentinMBperHour, baselinebytessentperHour, score, anomalies
   | summarize EventCount = count(), StartTimeUtc= min(TimeGeneratedMax), EndTimeUtc= max(TimeGeneratedMax), SourceIPMax= arg_max(SourceIP,*), TotalBytesSentinMB = sum(TotalSentBytesinMB), TotalBytesReceivedinMB = sum(TotalReceivedBytesinMB), SourceIPList = make_set(SourceIP, 100), DestinationIPList = make_set(DestinationIPList, 100) by AnomalyHour,TotalBytesSentinMBperHour, baselinebytessentperHour, score, anomalies
   | project DeviceVendor, AnomalyHour, StartTimeUtc, EndTimeUtc, SourceIPMax, SourceIPList, DestinationIPList, DestinationPortList, TotalBytesSentinMB, TotalBytesReceivedinMB, TotalBytesSentinMBperHour, baselinebytessentperHour, score, anomalies, EventCount
-  | extend timestamp =EndTimeUtc, IPCustomEntity = SourceIPMax
 
 entityMappings:
   - entityType: IP
     fieldMappings:
       - identifier: Address
-        columnName: IPCustomEntity
-version: 1.0.4
+        columnName: SourceIPMax
+version: 1.0.7
 kind: Scheduled
 metadata:
     source:
         kind: Community
     author:
-        name: Ashwin Patil
+        name: Microsoft Security Research
     support:
         tier: Community
     categories:

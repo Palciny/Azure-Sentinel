@@ -8,7 +8,9 @@
   ],
   "Metadata": "SolutionMetadata.json",
   "BasePath": "C:\\GitHub\\Azure-Sentinel\\Solutions\\PCI DSS Compliance",
-  "Version": "2.0.1",
   "TemplateSpec": true,
-  "Is1PConnector": true
+  "XDR Workbooks": [
+    "XDR Workbooks/PCIDSSCompliance.json"
+  ],
+  "Version": "3.2.2"
 }

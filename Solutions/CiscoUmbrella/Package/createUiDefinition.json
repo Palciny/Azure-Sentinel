@@ -6,7 +6,7 @@
     "config": {
       "isWizard": false,
       "basics": {
-        "description": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/cisco-logo-72px.svg\" width=\"75px\" height=\"75px\">\n\n**Note:** _There may be [known issues](https://aka.ms/sentinelsolutionsknownissues) pertaining to this Solution, please refer to them before installing._\n\nThe [Cisco Umbrella](https://umbrella.cisco.com/) solution for Microsoft Sentinel enables you to ingest [Cisco Umbrella events](https://docs.umbrella.com/deployment-umbrella/docs/log-formats-and-versioning) stored in Amazon S3 into Microsoft Sentinel using the Amazon S3 REST API. \n\n**Underlying Microsoft Technologies used:**\n\nThis solution takes a dependency on the following technologies, and some of these dependencies either may be in [Preview](https://azure.microsoft.com/support/legal/preview-supplemental-terms/) state or might result in additional ingestion or operational costs:\n\na. [Azure Monitor HTTP Data Collector API](https://docs.microsoft.com/azure/azure-monitor/logs/data-collector-api)\n\nb. [Azure Functions](https://azure.microsoft.com/services/functions/#overview)\n\n**Data Connectors:** 1, **Parsers:** 1, **Workbooks:** 1, **Analytic Rules:** 10, **Hunting Queries:** 10, **Custom Azure Logic Apps Connectors:** 4, **Playbooks:** 4\n\n[Learn more about Microsoft Sentinel](https://aka.ms/azuresentinel) | [Learn more about Solutions](https://aka.ms/azuresentinelsolutionsdoc)",
+        "description": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/cisco-logo-72px.svg\" width=\"75px\" height=\"75px\">\n\n**Note:** Please refer to the following before installing the solution: \n\n• Review the solution [Release Notes](https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/CiscoUmbrella/ReleaseNotes.md)\n\n • There may be [known issues](https://aka.ms/sentinelsolutionsknownissues) pertaining to this Solution, please refer to them before installing.\n\nThe Cisco Cloud Security solution for Microsoft Sentinel enables you to ingest [Cisco Secure Access](https://docs.sse.cisco.com/sse-user-guide/docs/welcome-cisco-secure-access) and [Cisco Umbrella](https://docs.umbrella.com/umbrella-user-guide/docs/getting-started) [logs](https://docs.sse.cisco.com/sse-user-guide/docs/manage-your-logs) stored in Amazon S3 into Microsoft Sentinel using the Amazon S3 REST API\n\n**Data Connectors:** 3, **Parsers:** 1, **Workbooks:** 1, **Analytic Rules:** 10, **XDR Detections:** 10, **Hunting Queries:** 10, **Custom Azure Logic Apps Connectors:** 1, **Playbooks:** 4, **XDR Workbooks:** 1\n\n[Learn more about Microsoft Sentinel](https://aka.ms/azuresentinel) | [Learn more about Solutions](https://aka.ms/azuresentinelsolutionsdoc)",
         "subscription": {
           "resourceProviders": [
             "Microsoft.OperationsManagement/solutions",
@@ -52,6 +52,68 @@
     ],
     "steps": [
       {
+        "name": "contentSelection",
+        "label": "Content selection",
+        "elements": [
+          {
+            "name": "DeployAnalyticsRule",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployAnalyticsRule",
+            "defaultValue": true,
+            "toolTip": "Deploy the Microsoft Sentinel analytic rules carried by this solution (ContentKind AnalyticsRule and its AnalyticsRuleTemplate registration face)."
+          },
+          {
+            "name": "DeployPlaybook",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployPlaybook",
+            "defaultValue": true,
+            "toolTip": "Deploy the playbooks carried by this solution and the automation assets they depend on (PlaybookTemplate, AzureFunction, LogicAppsCustomConnector). These are never shipped independently of the playbook they serve."
+          },
+          {
+            "name": "DeployWorkbook",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployWorkbook",
+            "defaultValue": true,
+            "toolTip": "Deploy the Microsoft Sentinel workbook content and its Content Hub registration carried by this solution (ContentKind Workbook and WorkbookTemplate)."
+          },
+          {
+            "name": "DeployDefenderWorkbook",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployDefenderWorkbook",
+            "defaultValue": false,
+            "toolTip": "Deploy Defender Workbooks and their Content Hub registrations independently of Microsoft Sentinel DeployWorkbook. Candidate provider contract requires approved lab installation, readback and update verification."
+          },
+          {
+            "name": "DeployDataConnector",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployDataConnector",
+            "defaultValue": true,
+            "toolTip": "Deploy the data connectors carried by this solution, together with their metadata and catalog entries (ContentKind DataConnector, ResourceDataConnector and DataType)."
+          },
+          {
+            "name": "DeployCustomDetection",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployCustomDetection",
+            "defaultValue": false,
+            "toolTip": "Deploy the XDR-native custom detection resources and their Content Hub registrations (ContentKind CustomDetection and CustomDetectionTemplate). Independent of DeployAnalyticsRule: both kinds can be selected together. Existing analytic-rule instances are not disabled or removed. CD enabled or disabled status is controlled separately from this deployment switch."
+          },
+          {
+            "name": "DeployHuntingQuery",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployHuntingQuery",
+            "defaultValue": true,
+            "toolTip": "Deploy the Microsoft Sentinel hunting queries carried by this solution."
+          },
+          {
+            "name": "DeployParser",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "DeployParser",
+            "defaultValue": true,
+            "toolTip": "Deploy the parsers and their registrations carried by this solution."
+          }
+        ]
+      },
+      {
         "name": "dataconnectors",
         "label": "Data Connectors",
         "bladeTitle": "Data Connectors",
@@ -60,18 +122,25 @@
             "name": "dataconnectors1-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "This solution installs the data connector for ingesting Cisco Umbrella events stored in Amazon S3 into Microsoft Sentinel using the Amazon S3 REST API. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
+              "text": "This Solution installs the data connector for CiscoUmbrella. You can get CiscoUmbrella custom log data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
             }
           },
           {
-            "name": "dataconnectors-parser-text",
+            "name": "dataconnectors2-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "The solution installs a parser that transforms ingested data. The transformed logs can be accessed using the Cisco_Umbrella Kusto Function alias."
+              "text": "This Solution installs the data connector for CiscoUmbrella. You can get CiscoUmbrella custom log data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
             }
           },
           {
-            "name": "dataconnectors-link2",
+            "name": "dataconnectors3-text",
+            "type": "Microsoft.Common.TextBlock",
+            "options": {
+              "text": "This Solution installs the data connector for Cisco Umbrella (via Codeless Connector Framework). You can get Cisco Umbrella (via Codeless Connector Framework) data in your Microsoft Sentinel workspace. After installing the solution, configure and enable this data connector by following guidance in Manage solution view."
+            }
+          },
+          {
+            "name": "dataconnectors-link3",
             "type": "Microsoft.Common.TextBlock",
             "options": {
               "link": {
@@ -95,7 +164,7 @@
             "name": "workbooks-text",
             "type": "Microsoft.Common.TextBlock",
             "options": {
-              "text": "The workbook installed with this solution provides insights into Cisco Umbrella activities, including the DNS, Proxy and Cloud Firewall data. After installing the solution, start using the workbook in Manage solution view."
+              "text": "This solution installs workbook(s) to help you gain insights into the telemetry collected in Microsoft Sentinel. After installing the solution, start using the workbook in Manage solution view."
             }
           },
           {
@@ -107,6 +176,20 @@
                 "uri": "https://docs.microsoft.com/azure/sentinel/tutorial-monitor-your-data"
               }
             }
+          },
+          {
+            "name": "workbook1",
+            "type": "Microsoft.Common.Section",
+            "label": "Cisco Umbrella",
+            "elements": [
+              {
+                "name": "workbook1-text",
+                "type": "Microsoft.Common.TextBlock",
+                "options": {
+                  "text": "Gain insights into Cisco Umbrella activities, including the DNS, Proxy and Cloud Firewall data. Workbook shows general information along with threat landscape including categories, blocked destinations and URLs."
+                }
+              }
+            ]
           }
         ]
       },
@@ -139,7 +222,7 @@
           {
             "name": "analytic1",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Connection to non-corporate private network",
+            "label": "Cisco Cloud Security - Connection to non-corporate private network",
             "elements": [
               {
                 "name": "analytic1-text",
@@ -153,7 +236,7 @@
           {
             "name": "analytic2",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Connection to Unpopular Website Detected",
+            "label": "Cisco Cloud Security - Connection to Unpopular Website Detected",
             "elements": [
               {
                 "name": "analytic2-text",
@@ -167,7 +250,7 @@
           {
             "name": "analytic3",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Crypto Miner User-Agent Detected",
+            "label": "Cisco Cloud Security - Crypto Miner User-Agent Detected",
             "elements": [
               {
                 "name": "analytic3-text",
@@ -181,7 +264,7 @@
           {
             "name": "analytic4",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Empty User Agent Detected",
+            "label": "Cisco Cloud Security - Empty User Agent Detected",
             "elements": [
               {
                 "name": "analytic4-text",
@@ -195,7 +278,7 @@
           {
             "name": "analytic5",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Hack Tool User-Agent Detected",
+            "label": "Cisco Cloud Security - Hack Tool User-Agent Detected",
             "elements": [
               {
                 "name": "analytic5-text",
@@ -209,7 +292,7 @@
           {
             "name": "analytic6",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Windows PowerShell User-Agent Detected",
+            "label": "Cisco Cloud Security - Windows PowerShell User-Agent Detected",
             "elements": [
               {
                 "name": "analytic6-text",
@@ -223,7 +306,7 @@
           {
             "name": "analytic7",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Rare User Agent Detected",
+            "label": "Cisco Cloud Security - Rare User Agent Detected",
             "elements": [
               {
                 "name": "analytic7-text",
@@ -237,7 +320,7 @@
           {
             "name": "analytic8",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Request Allowed to harmful/malicious URI category",
+            "label": "Cisco Cloud Security - Request Allowed to harmful/malicious URI category",
             "elements": [
               {
                 "name": "analytic8-text",
@@ -251,7 +334,7 @@
           {
             "name": "analytic9",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Request to blocklisted file type",
+            "label": "Cisco Cloud Security - Request to blocklisted file type",
             "elements": [
               {
                 "name": "analytic9-text",
@@ -265,7 +348,7 @@
           {
             "name": "analytic10",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - URI contains IP address",
+            "label": "Cisco Cloud Security - URI contains IP address",
             "elements": [
               {
                 "name": "analytic10-text",
@@ -303,7 +386,7 @@
           {
             "name": "huntingquery1",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Anomalous FQDNs for domain",
+            "label": "Cisco Cloud Security - Anomalous FQDNs for domain",
             "elements": [
               {
                 "name": "huntingquery1-text",
@@ -317,7 +400,7 @@
           {
             "name": "huntingquery2",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - 'Blocked' User-Agents.",
+            "label": "Cisco Cloud Security - 'Blocked' User-Agents.",
             "elements": [
               {
                 "name": "huntingquery2-text",
@@ -331,7 +414,7 @@
           {
             "name": "huntingquery3",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - DNS Errors.",
+            "label": "Cisco Cloud Security - DNS Errors.",
             "elements": [
               {
                 "name": "huntingquery3-text",
@@ -345,7 +428,7 @@
           {
             "name": "huntingquery4",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - DNS requests to unreliable categories.",
+            "label": "Cisco Cloud Security - DNS requests to unreliable categories.",
             "elements": [
               {
                 "name": "huntingquery4-text",
@@ -359,7 +442,7 @@
           {
             "name": "huntingquery5",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Higher values of count of the Same BytesIn size",
+            "label": "Cisco Cloud Security - Higher values of count of the Same BytesIn size",
             "elements": [
               {
                 "name": "huntingquery5-text",
@@ -373,7 +456,7 @@
           {
             "name": "huntingquery6",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - High values of Uploaded Data",
+            "label": "Cisco Cloud Security - High values of Uploaded Data",
             "elements": [
               {
                 "name": "huntingquery6-text",
@@ -387,7 +470,7 @@
           {
             "name": "huntingquery7",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Possible connection to C2.",
+            "label": "Cisco Cloud Security - Possible connection to C2.",
             "elements": [
               {
                 "name": "huntingquery7-text",
@@ -401,7 +484,7 @@
           {
             "name": "huntingquery8",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Possible data exfiltration",
+            "label": "Cisco Cloud Security - Possible data exfiltration",
             "elements": [
               {
                 "name": "huntingquery8-text",
@@ -415,7 +498,7 @@
           {
             "name": "huntingquery9",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Proxy 'Allowed' to unreliable categories.",
+            "label": "Cisco Cloud Security - Proxy 'Allowed' to unreliable categories.",
             "elements": [
               {
                 "name": "huntingquery9-text",
@@ -429,7 +512,7 @@
           {
             "name": "huntingquery10",
             "type": "Microsoft.Common.Section",
-            "label": "Cisco Umbrella - Requests to uncategorized resources",
+            "label": "Cisco Cloud Security - Requests to uncategorized resources",
             "elements": [
               {
                 "name": "huntingquery10-text",
@@ -474,7 +557,15 @@
     "outputs": {
       "workspace-location": "[first(map(filter(basics('getLAWorkspace').value, (filter) => and(contains(toLower(filter.id), toLower(resourceGroup().name)),equals(filter.name,basics('workspace')))), (item) => item.location))]",
       "location": "[location()]",
-      "workspace": "[basics('workspace')]"
+      "workspace": "[basics('workspace')]",
+      "DeployAnalyticsRule": "[steps('contentSelection').DeployAnalyticsRule]",
+      "DeployPlaybook": "[steps('contentSelection').DeployPlaybook]",
+      "DeployWorkbook": "[steps('contentSelection').DeployWorkbook]",
+      "DeployDefenderWorkbook": "[steps('contentSelection').DeployDefenderWorkbook]",
+      "DeployDataConnector": "[steps('contentSelection').DeployDataConnector]",
+      "DeployCustomDetection": "[steps('contentSelection').DeployCustomDetection]",
+      "DeployHuntingQuery": "[steps('contentSelection').DeployHuntingQuery]",
+      "DeployParser": "[steps('contentSelection').DeployParser]"
     }
   }
 }

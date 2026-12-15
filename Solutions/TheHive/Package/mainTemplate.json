@@ -27,238 +27,1003 @@
       "metadata": {
         "description": "Workspace name for Log Analytics where Microsoft Sentinel is setup"
       }
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().name]",
+      "metadata": {
+        "description": "resource group name where Microsoft Sentinel is setup"
+      }
+    },
+    "subscription": {
+      "type": "string",
+      "defaultValue": "[last(split(subscription().id, '/'))]",
+      "metadata": {
+        "description": "subscription id where Microsoft Sentinel is setup"
+      }
     }
   },
   "variables": {
-    "solutionId": "azuresentinel.azure-sentinel-solution-thehive",
-    "_solutionId": "[variables('solutionId')]",
     "email": "support@microsoft.com",
     "_email": "[variables('email')]",
+    "_solutionName": "TheHive",
+    "_solutionVersion": "3.1.0",
+    "solutionId": "azuresentinel.azure-sentinel-solution-thehive",
+    "_solutionId": "[variables('solutionId')]",
     "workspaceResourceId": "[resourceId('microsoft.OperationalInsights/Workspaces', parameters('workspace'))]",
-    "uiConfigId1": "TheHiveProjectTheHive",
-    "_uiConfigId1": "[variables('uiConfigId1')]",
-    "dataConnectorContentId1": "TheHiveProjectTheHive",
-    "_dataConnectorContentId1": "[variables('dataConnectorContentId1')]",
-    "dataConnectorId1": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
-    "_dataConnectorId1": "[variables('dataConnectorId1')]",
-    "dataConnectorTemplateSpecName1": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentId1')))]",
-    "dataConnectorVersion1": "1.0.0",
-    "parserVersion1": "1.0.0",
-    "parserContentId1": "TheHive-Parser",
-    "_parserContentId1": "[variables('parserContentId1')]",
-    "parserName1": "TheHive Data Parser",
-    "_parserName1": "[concat(parameters('workspace'),'/',variables('parserName1'))]",
-    "parserId1": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName1'))]",
-    "_parserId1": "[variables('parserId1')]",
-    "parserTemplateSpecName1": "[concat(parameters('workspace'),'-pr-',uniquestring(variables('_parserContentId1')))]",
+    "dataConnectorCCPVersion": "3.1.0",
+    "_dataConnectorContentIdConnectorDefinition1": "TheHiveConnector",
+    "dataConnectorTemplateNameConnectorDefinition1": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnectorDefinition1')))]",
+    "_dataConnectorContentIdConnections1": "TheHiveConnectorConnections",
+    "dataConnectorTemplateNameConnections1": "[concat(parameters('workspace'),'-dc-',uniquestring(variables('_dataConnectorContentIdConnections1')))]",
+    "dataCollectionEndpointId1": "[concat('/subscriptions/',parameters('subscription'),'/resourceGroups/',parameters('resourceGroupName'),'/providers/Microsoft.Insights/dataCollectionEndpoints/',parameters('workspace'))]",
+    "blanks": "[replace('b', 'b', '')]",
+    "parserObject1": {
+      "_parserName1": "[concat(parameters('workspace'),'/','TheHiveData')]",
+      "_parserId1": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'TheHiveData')]",
+      "parserTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pr-',uniquestring('TheHiveData-Parser')))]",
+      "parserVersion1": "1.0.0",
+      "parserContentId1": "TheHiveData-Parser"
+    },
     "TheHiveConnector": "TheHiveConnector",
     "_TheHiveConnector": "[variables('TheHiveConnector')]",
+    "TemplateEmptyArray": "[json('[]')]",
     "playbookVersion1": "1.0",
     "playbookContentId1": "TheHiveConnector",
     "_playbookContentId1": "[variables('playbookContentId1')]",
-    "playbookTemplateSpecName1": "[concat(parameters('workspace'),'-lc-',uniquestring(variables('_playbookContentId1')))]",
+    "playbookTemplateSpecName1": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-lc-',uniquestring(variables('_playbookContentId1'))))]",
+    "_playbookcontentProductId1": "[concat(take(variables('_solutionId'),50),'-','lc','-', uniqueString(concat(variables('_solutionId'),'-','LogicAppsCustomConnector','-',variables('_playbookContentId1'),'-', variables('playbookVersion1'))))]",
     "TheHive-CreateAlert": "TheHive-CreateAlert",
     "_TheHive-CreateAlert": "[variables('TheHive-CreateAlert')]",
     "playbookVersion2": "1.0",
     "playbookContentId2": "TheHive-CreateAlert",
     "_playbookContentId2": "[variables('playbookContentId2')]",
     "playbookId2": "[resourceId('Microsoft.Logic/workflows', variables('playbookContentId2'))]",
-    "playbookTemplateSpecName2": "[concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId2')))]",
+    "playbookTemplateSpecName2": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId2'))))]",
+    "_playbookcontentProductId2": "[concat(take(variables('_solutionId'),50),'-','pl','-', uniqueString(concat(variables('_solutionId'),'-','Playbook','-',variables('_playbookContentId2'),'-', variables('playbookVersion2'))))]",
     "TheHive-CreateCase": "TheHive-CreateCase",
     "_TheHive-CreateCase": "[variables('TheHive-CreateCase')]",
     "playbookVersion3": "1.0",
     "playbookContentId3": "TheHive-CreateCase",
     "_playbookContentId3": "[variables('playbookContentId3')]",
     "playbookId3": "[resourceId('Microsoft.Logic/workflows', variables('playbookContentId3'))]",
-    "playbookTemplateSpecName3": "[concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId3')))]",
+    "playbookTemplateSpecName3": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId3'))))]",
+    "_playbookcontentProductId3": "[concat(take(variables('_solutionId'),50),'-','pl','-', uniqueString(concat(variables('_solutionId'),'-','Playbook','-',variables('_playbookContentId3'),'-', variables('playbookVersion3'))))]",
     "TheHive-LockUser": "TheHive-LockUser",
     "_TheHive-LockUser": "[variables('TheHive-LockUser')]",
     "playbookVersion4": "1.0",
     "playbookContentId4": "TheHive-LockUser",
     "_playbookContentId4": "[variables('playbookContentId4')]",
     "playbookId4": "[resourceId('Microsoft.Logic/workflows', variables('playbookContentId4'))]",
-    "playbookTemplateSpecName4": "[concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId4')))]"
+    "playbookTemplateSpecName4": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat(parameters('workspace'),'-pl-',uniquestring(variables('_playbookContentId4'))))]",
+    "_playbookcontentProductId4": "[concat(take(variables('_solutionId'),50),'-','pl','-', uniqueString(concat(variables('_solutionId'),'-','Playbook','-',variables('_playbookContentId4'),'-', variables('playbookVersion4'))))]",
+    "_solutioncontentProductId": "[concat(take(variables('_solutionId'),50),'-','sl','-', uniqueString(concat(variables('_solutionId'),'-','Solution','-',variables('_solutionId'),'-', variables('_solutionVersion'))))]"
   },
   "resources": [
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
-      "name": "[variables('dataConnectorTemplateSpecName1')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnectorDefinition1'), variables('dataConnectorCCPVersion'))]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "DataConnector"
-      },
-      "properties": {
-        "description": "TheHive data connector with template",
-        "displayName": "TheHive template"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('dataConnectorTemplateSpecName1'),'/',variables('dataConnectorVersion1'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "DataConnector"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('dataConnectorTemplateSpecName1'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "TheHive data connector with template version 2.0.2",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition1')]",
+        "displayName": "TheHive (via Codeless Connector Framework)",
+        "contentKind": "DataConnector",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
-          "contentVersion": "[variables('dataConnectorVersion1')]",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
           "parameters": {},
           "variables": {},
           "resources": [
             {
-              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentId1'))]",
-              "apiVersion": "2021-03-01-preview",
-              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition1'))]",
+              "apiVersion": "2022-09-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
               "location": "[parameters('workspace-location')]",
-              "kind": "GenericUI",
+              "kind": "Customizable",
               "properties": {
                 "connectorUiConfig": {
-                  "id": "[variables('_uiConfigId1')]",
-                  "title": "TheHive Project - TheHive (using Azure Function)",
-                  "publisher": "TheHive Project",
-                  "descriptionMarkdown": "The [TheHive](http://thehive-project.org/) data connector provides the capability to ingest common TheHive events into Microsoft Sentinel through Webhooks. TheHive can notify external system of modification events (case creation, alert update, task assignment) in real time. When a change occurs in the TheHive, an HTTPS POST request with event information is sent to a callback data connector URL.  Refer to [Webhooks documentation](https://docs.thehive-project.org/thehive/legacy/thehive3/admin/webhooks/) for more information. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
-                  "additionalRequirementBanner": ">This data connector depends on a parser based on a Kusto Function to work as expected [**TheHive**](https://aka.ms/sentinel-TheHive-parser) which is deployed with the Microsoft Sentinel Solution.",
+                  "id": "TheHiveConnector",
+                  "title": "TheHive (via Codeless Connector Framework)",
+                  "publisher": "TheHive",
+                  "descriptionMarkdown": "The TheHive data connector provides the capability to ingest [TheHive](https://thehive-project.org/) security incident response platform data into Microsoft Sentinel through the REST API. Refer to [API documentation](https://docs.thehive-project.org/thehive/legacy/thehive3/api/api-guide/) for more information. The connector provides the ability to get cases, tasks, and alerts from TheHive and visualize them in Azure Sentinel.",
                   "graphQueries": [
                     {
                       "metricName": "Total data received",
-                      "legend": "TheHive_CL",
-                      "baseQuery": "TheHive_CL"
+                      "legend": "The Hive Events",
+                      "baseQuery": "TheHiveData"
+                    },
+                    {
+                      "metricName": "Cases only",
+                      "legend": "TheHiveData Cases",
+                      "baseQuery": "TheHiveData | where ObjectType == \"Case\""
+                    },
+                    {
+                      "metricName": "Alerts only",
+                      "legend": "TheHiveData Alerts",
+                      "baseQuery": "TheHiveData | where ObjectType == \"Alert\""
                     }
                   ],
                   "sampleQueries": [
                     {
-                      "description": "TheHive Events - All Activities.",
-                      "query": "TheHive\n | sort by TimeGenerated desc"
+                      "description": "All TheHive events",
+                      "query": "TheHiveData\n| sort by TimeGenerated desc"
+                    },
+                    {
+                      "description": "Get sample of TheHive events",
+                      "query": "TheHiveData\n| take 10"
+                    },
+                    {
+                      "description": "Summary by entity type",
+                      "query": "TheHiveData\n| summarize count() by ObjectType"
                     }
                   ],
                   "dataTypes": [
                     {
-                      "name": "TheHive_CL",
-                      "lastDataReceivedQuery": "TheHive_CL\n            | summarize Time = max(TimeGenerated)\n            | where isnotempty(Time)"
+                      "name": "TheHiveData",
+                      "lastDataReceivedQuery": "TheHiveData\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
                     }
                   ],
-                  "connectivityCriterias": [
+                  "connectivityCriteria": [
                     {
-                      "type": "IsConnectedQuery",
-                      "value": [
-                        "TheHive_CL\n            | summarize LastLogReceived = max(TimeGenerated)\n            | project IsConnected = LastLogReceived > ago(30d)"
-                      ]
+                      "type": "HasDataConnectors"
                     }
                   ],
                   "availability": {
-                    "status": 1,
-                    "isPreview": false
+                    "isPreview": false,
+                    "status": 1
                   },
                   "permissions": {
                     "resourceProvider": [
                       {
                         "provider": "Microsoft.OperationalInsights/workspaces",
-                        "permissionsDisplayText": "read and write permissions on the workspace are required.",
+                        "permissionsDisplayText": "Read and Write permissions are required.",
                         "providerDisplayName": "Workspace",
                         "scope": "Workspace",
                         "requiredPermissions": {
                           "write": true,
                           "read": true,
-                          "delete": true
-                        }
-                      },
-                      {
-                        "provider": "Microsoft.OperationalInsights/workspaces/sharedKeys",
-                        "permissionsDisplayText": "read permissions to shared keys for the workspace are required. [See the documentation to learn more about workspace keys](https://docs.microsoft.com/azure/azure-monitor/platform/agent-windows#obtain-workspace-id-and-key).",
-                        "providerDisplayName": "Keys",
-                        "scope": "Workspace",
-                        "requiredPermissions": {
-                          "action": true
+                          "delete": true,
+                          "action": false
                         }
                       }
                     ],
                     "customs": [
                       {
-                        "name": "Microsoft.Web/sites permissions",
-                        "description": "Read and write permissions to Azure Functions to create a Function App is required. [See the documentation to learn more about Azure Functions](https://docs.microsoft.com/azure/azure-functions/)."
-                      },
-                      {
-                        "name": "Webhooks Credentials/permissions",
-                        "description": "**TheHiveBearerToken**, **Callback URL** are required for working Webhooks. See the documentation to learn more about [configuring Webhooks](https://docs.thehive-project.org/thehive/installation-and-configuration/configuration/webhooks/)."
+                        "name": "TheHive API access",
+                        "description": "**TheHive API Version 4 and above** access is required for the TheHive API."
                       }
                     ]
                   },
                   "instructionSteps": [
                     {
-                      "description": ">**NOTE:** This data connector uses Azure Functions based on HTTP Trigger for waiting POST requests with logs to pull its logs into Microsoft Sentinel. This might result in additional data ingestion costs. Check the [Azure Functions pricing page](https://azure.microsoft.com/pricing/details/functions/) for details."
-                    },
-                    {
-                      "description": ">**(Optional Step)** Securely store workspace and API authorization key(s) or token(s) in Azure Key Vault. Azure Key Vault provides a secure mechanism to store and retrieve key values. [Follow these instructions](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references) to use Azure Key Vault with an Azure Function App."
-                    },
-                    {
-                      "description": ">**NOTE:** This data connector depends on a parser based on a Kusto Function to work as expected [**TheHive**](https://aka.ms/sentinel-TheHive-parser) which is deployed with the Microsoft Sentinel Solution."
-                    },
-                    {
-                      "description": "**STEP 1 - Configuration steps for the TheHive**\n\n Follow the [instructions](https://docs.thehive-project.org/thehive/installation-and-configuration/configuration/webhooks/) to configure Webhooks.\n\n1. Authentication method is *Beared Auth*.\n2. Generate the **TheHiveBearerToken** according to your password policy.\n3. Setup Webhook notifications in the *application.conf* file including **TheHiveBearerToken** parameter."
-                    },
-                    {
-                      "description": "**STEP 2 - Choose ONE from the following two deployment options to deploy the connector and the associated Azure Function**\n\n>**IMPORTANT:** Before deploying the TheHive data connector, have the Workspace ID and Workspace Primary Key (can be copied from the following).",
+                      "title": "Upgrade an existing connection",
+                      "description": "Disconnect the legacy connection before upgrading.",
                       "instructions": [
                         {
+                          "type": "Markdown",
                           "parameters": {
-                            "fillWith": [
-                              "WorkspaceId"
-                            ],
-                            "label": "Workspace ID"
-                          },
-                          "type": "CopyableLabel"
-                        },
-                        {
-                          "parameters": {
-                            "fillWith": [
-                              "PrimaryKey"
-                            ],
-                            "label": "Primary Key"
-                          },
-                          "type": "CopyableLabel"
+                            "content": "Before upgrading, open the existing TheHive connector page and select **Disconnect**. After upgrading, add a connection with a unique alias, TheHive base URL, and API key, then verify that data is arriving.\n\nIf you already upgraded and cannot see or manage the legacy connection, an empty grid does not mean it stopped. Do not add a connection for the same endpoint until the legacy connection is confirmed disconnected."
+                          }
                         }
                       ]
                     },
                     {
-                      "description": "Use this method for automated deployment of the TheHive data connector using an ARM Template.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-TheHive-azuredeploy)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n> **NOTE:** Within the same resource group, you can't mix Windows and Linux apps in the same region. Select existing resource group without Windows apps in it or create new resource group.\n3. Enter the **TheHiveBearerToken** and deploy. \n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**. \n5. Click **Purchase** to deploy.\n6. After deploying open Function App page, select your app, go to the **Functions** and click **Get Function Url** copy it and follow p.7 from STEP 1.",
-                      "title": "Option 1 - Azure Resource Manager (ARM) Template"
-                    },
-                    {
-                      "description": "Use the following step-by-step instructions to deploy the TheHive data connector manually with Azure Functions (Deployment via Visual Studio Code).",
-                      "title": "Option 2 - Manual Deployment of Azure Functions"
-                    },
-                    {
-                      "description": "**1. Deploy a Function App**\n\n> **NOTE:** You will need to [prepare VS code](https://docs.microsoft.com/azure/azure-functions/functions-create-first-function-python#prerequisites) for Azure function development.\n\n1. Download the [Azure Function App](https://aka.ms/sentinel-TheHive-functionapp) file. Extract archive to your local development computer.\n2. Start VS Code. Choose File in the main menu and select Open Folder.\n3. Select the top level folder from extracted files.\n4. Choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose the **Deploy to function app** button.\nIf you aren't already signed in, choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose **Sign in to Azure**\nIf you're already signed in, go to the next step.\n5. Provide the following information at the prompts:\n\n\ta. **Select folder:** Choose a folder from your workspace or browse to one that contains your function app.\n\n\tb. **Select Subscription:** Choose the subscription to use.\n\n\tc. Select **Create new Function App in Azure** (Don't choose the Advanced option)\n\n\td. **Enter a globally unique name for the function app:** Type a name that is valid in a URL path. The name you type is validated to make sure that it's unique in Azure Functions. (e.g. TheHiveXXXXX).\n\n\te. **Select a runtime:** Choose Python 3.8.\n\n\tf. Select a location for new resources. For better performance and lower costs choose the same [region](https://azure.microsoft.com/regions/) where Microsoft Sentinel is located.\n\n6. Deployment will begin. A notification is displayed after your function app is created and the deployment package is applied.\n7. Go to Azure Portal for the Function App configuration."
-                    },
-                    {
-                      "description": "**2. Configure the Function App**\n\n1. In the Function App, select the Function App Name and select **Configuration**.\n2. In the **Application settings** tab, select ** New application setting**.\n3. Add each of the following application settings individually, with their respective string values (case-sensitive): \n\t\tTheHiveBearerToken\n\t\tWorkspaceID\n\t\tWorkspaceKey\n\t\tlogAnalyticsUri (optional)\n> - Use logAnalyticsUri to override the log analytics API endpoint for dedicated cloud. For example, for public cloud, leave the value empty; for Azure GovUS cloud environment, specify the value in the following format: `https://<CustomerId>.ods.opinsights.azure.us`.\n4. Once all application settings have been entered, click **Save**."
+                      "title": "TheHive connections",
+                      "description": "Add independent TheHive connections. Select one or more connections to delete them.",
+                      "instructions": [
+                        {
+                          "type": "DataConnectorsGrid",
+                          "parameters": {
+                            "mapping": [
+                              {
+                                "columnName": "Connection Alias",
+                                "columnValue": "properties.addOnAttributes.friendlyName"
+                              },
+                              {
+                                "columnName": "TheHive Base URL",
+                                "columnValue": "properties.addOnAttributes.theHiveBaseUrl"
+                              }
+                            ],
+                            "menuItems": [
+                              "DeleteConnector"
+                            ],
+                            "isMultiSelect": true
+                          }
+                        },
+                        {
+                          "type": "ContextPane",
+                          "parameters": {
+                            "isPrimary": true,
+                            "label": "Add Connection",
+                            "title": "Add TheHive connection",
+                            "subtitle": "Configure a new connection",
+                            "contextPaneType": "DataConnectorsContextPane",
+                            "instructionSteps": [
+                              {
+                                "title": "Connection settings",
+                                "description": "Provide the connection parameters for this data source.",
+                                "instructions": [
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "Connection Alias",
+                                      "placeholder": "Enter a unique alias for this connection",
+                                      "type": "text",
+                                      "name": "friendlyName",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "InfoMessage",
+                                    "parameters": {
+                                      "text": "Use a different alias for each independent connection, even when connecting to the same TheHive instance. Reusing an alias updates that connection rather than creating a new one.",
+                                      "visible": true,
+                                      "inline": true
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "TheHive Base URL",
+                                      "placeholder": "https://thehive.example.com",
+                                      "type": "text",
+                                      "name": "theHiveBaseUrl",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "Markdown",
+                                    "parameters": {
+                                      "content": "Get the API key from your TheHive user profile settings (or a dedicated user created for this purpose)."
+                                    }
+                                  },
+                                  {
+                                    "type": "Textbox",
+                                    "parameters": {
+                                      "label": "API Key",
+                                      "placeholder": "API key for TheHive API",
+                                      "type": "password",
+                                      "name": "apiKey",
+                                      "validations": {
+                                        "required": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
               }
             },
             {
-              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition1')))]",
               "apiVersion": "2022-01-01-preview",
-              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', last(split(variables('_dataConnectorId1'),'/'))))]",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
               "properties": {
-                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
-                "contentId": "[variables('_dataConnectorContentId1')]",
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition1'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnectorDefinition1')]",
                 "kind": "DataConnector",
-                "version": "[variables('dataConnectorVersion1')]",
+                "version": "[variables('dataConnectorCCPVersion')]",
                 "source": {
-                  "kind": "Solution",
-                  "name": "TheHive",
-                  "sourceId": "[variables('_solutionId')]"
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
+                },
+                "author": {
+                  "name": "Microsoft",
+                  "email": "[variables('_email')]"
+                },
+                "support": {
+                  "name": "Microsoft Corporation",
+                  "email": "support@microsoft.com",
+                  "tier": "Microsoft",
+                  "link": "https://support.microsoft.com"
+                },
+                "dependencies": {
+                  "criteria": [
+                    {
+                      "version": "[variables('dataConnectorCCPVersion')]",
+                      "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+                      "kind": "ResourcesDataConnector"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "TheHiveDCR",
+              "apiVersion": "2022-06-01",
+              "type": "Microsoft.Insights/dataCollectionRules",
+              "location": "[parameters('workspace-location')]",
+              "kind": "[variables('blanks')]",
+              "properties": {
+                "dataCollectionEndpointId": "[variables('dataCollectionEndpointId1')]",
+                "streamDeclarations": {
+                  "Custom-TheHiveData_CL": {
+                    "columns": [
+                      {
+                        "name": "theHiveBaseUrl",
+                        "type": "string"
+                      },
+                      {
+                        "name": "_id",
+                        "type": "string"
+                      },
+                      {
+                        "name": "_type",
+                        "type": "string"
+                      },
+                      {
+                        "name": "_createdBy",
+                        "type": "string"
+                      },
+                      {
+                        "name": "_updatedBy",
+                        "type": "string"
+                      },
+                      {
+                        "name": "_createdAt",
+                        "type": "long"
+                      },
+                      {
+                        "name": "_updatedAt",
+                        "type": "long"
+                      },
+                      {
+                        "name": "title",
+                        "type": "string"
+                      },
+                      {
+                        "name": "description",
+                        "type": "string"
+                      },
+                      {
+                        "name": "status",
+                        "type": "string"
+                      },
+                      {
+                        "name": "flag",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "tlp",
+                        "type": "int"
+                      },
+                      {
+                        "name": "tlpLabel",
+                        "type": "string"
+                      },
+                      {
+                        "name": "pap",
+                        "type": "int"
+                      },
+                      {
+                        "name": "papLabel",
+                        "type": "string"
+                      },
+                      {
+                        "name": "number",
+                        "type": "int"
+                      },
+                      {
+                        "name": "severity",
+                        "type": "int"
+                      },
+                      {
+                        "name": "severityLabel",
+                        "type": "string"
+                      },
+                      {
+                        "name": "startDate",
+                        "type": "long"
+                      },
+                      {
+                        "name": "stage",
+                        "type": "string"
+                      },
+                      {
+                        "name": "assignee",
+                        "type": "string"
+                      },
+                      {
+                        "name": "tags",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "customFields",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "userPermissions",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "newDate",
+                        "type": "long"
+                      },
+                      {
+                        "name": "timeToDetect",
+                        "type": "int"
+                      },
+                      {
+                        "name": "access",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "group",
+                        "type": "string"
+                      },
+                      {
+                        "name": "order",
+                        "type": "int"
+                      },
+                      {
+                        "name": "mandatory",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "extraData",
+                        "type": "dynamic"
+                      },
+                      {
+                        "name": "source",
+                        "type": "string"
+                      },
+                      {
+                        "name": "sourceRef",
+                        "type": "string"
+                      },
+                      {
+                        "name": "follow",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "observableCount",
+                        "type": "int"
+                      }
+                    ]
+                  }
+                },
+                "destinations": {
+                  "logAnalytics": [
+                    {
+                      "workspaceResourceId": "[variables('workspaceResourceId')]",
+                      "name": "clv2ws2"
+                    }
+                  ]
+                },
+                "dataFlows": [
+                  {
+                    "streams": [
+                      "Custom-TheHiveData_CL"
+                    ],
+                    "destinations": [
+                      "clv2ws2"
+                    ],
+                    "outputStream": "Custom-TheHiveData_CL",
+                    "transformKql": "source | extend TimeGenerated = iff(isempty(_createdAt), iff(isempty(_updatedAt), now(), datetime_add('millisecond', tolong(_updatedAt), datetime(1970-01-01))), datetime_add('millisecond', tolong(_createdAt), datetime(1970-01-01))) , TheHiveBaseUrl = ['theHiveBaseUrl'] , Id = ['_id'] , ObjectType = ['_type'] , CreatedBy = ['_createdBy'] , UpdatedBy = ['_updatedBy'] , CreatedAt = ['_createdAt'] , UpdatedAt = ['_updatedAt'] , ObjectTitle = ['title'] , Description = ['description'] , Status = ['status'] , Flag = ['flag'] , TrafficLightProtocol = ['tlp'] , TrafficLightProtocolLabel = ['tlpLabel'] , PermissibleActionsProtocol = ['pap'] , PermissibleActionsProtocolLabel = ['papLabel'] , Number = ['number'] , Severity = ['severity'] , SeverityLabel = ['severityLabel'] , StartDate = ['startDate'] , Stage = ['stage'] , Assignee = ['assignee'] , Tags = ['tags'] , TheHiveCustomFields = ['customFields'] , UserPermissions = ['userPermissions'] , NewDate = ['newDate'] , TimeToDetect = ['timeToDetect'] , Access = ['access'] , TaskGroup = ['group'] , TaskOrder = ['order'] , Mandatory = ['mandatory'] , ExtraData = ['extraData'] , AlertSource = ['source'] , SourceRef = ['sourceRef'] , Follow = ['follow'] , ObservableCount = ['observableCount'] | project TimeGenerated , TheHiveBaseUrl , Id , ObjectType , CreatedBy , UpdatedBy , CreatedAt , UpdatedAt , ObjectTitle , Description , Status , Flag , TrafficLightProtocol , TrafficLightProtocolLabel , PermissibleActionsProtocol , PermissibleActionsProtocolLabel , Number , Severity , SeverityLabel , StartDate , Stage , Assignee , Tags , TheHiveCustomFields , UserPermissions , NewDate , TimeToDetect , Access , TaskGroup , TaskOrder , Mandatory , ExtraData , AlertSource , SourceRef , Follow , ObservableCount"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "TheHiveData_CL",
+              "apiVersion": "2022-10-01",
+              "type": "Microsoft.OperationalInsights/workspaces/tables",
+              "location": "[parameters('workspace-location')]",
+              "kind": null,
+              "properties": {
+                "retentionInDays": 180,
+                "schema": {
+                  "name": "TheHiveData_CL",
+                  "description": "TheHive security incident response platform data including Cases, Tasks, and Alerts",
+                  "columns": [
+                    {
+                      "name": "TimeGenerated",
+                      "type": "datetime",
+                      "description": "UTC timestamp derived from object creation, falling back to the last update and then the time the transform runs."
+                    },
+                    {
+                      "name": "TheHiveBaseUrl",
+                      "type": "string",
+                      "description": "Base URL of the TheHive instance that produced the event."
+                    },
+                    {
+                      "name": "Id",
+                      "type": "string",
+                      "description": "Internal identifier assigned by TheHive to the case, task, or alert."
+                    },
+                    {
+                      "name": "ObjectType",
+                      "type": "string",
+                      "description": "Category of record returned by TheHive, such as a case, task, or alert."
+                    },
+                    {
+                      "name": "CreatedBy",
+                      "type": "string",
+                      "description": "TheHive account that originally added the record."
+                    },
+                    {
+                      "name": "UpdatedBy",
+                      "type": "string",
+                      "description": "TheHive account that most recently modified the record."
+                    },
+                    {
+                      "name": "CreatedAt",
+                      "type": "long",
+                      "description": "Time the record was first stored in TheHive, in milliseconds since the Unix epoch."
+                    },
+                    {
+                      "name": "UpdatedAt",
+                      "type": "long",
+                      "description": "Time of the most recent record modification, in milliseconds since the Unix epoch."
+                    },
+                    {
+                      "name": "ObjectTitle",
+                      "type": "string",
+                      "description": "Short human-readable summary displayed for the case, task, or alert."
+                    },
+                    {
+                      "name": "Description",
+                      "type": "string",
+                      "description": "Free-form text providing details about the case, task, or alert."
+                    },
+                    {
+                      "name": "Status",
+                      "type": "string",
+                      "description": "Current workflow state reported by TheHive for this record."
+                    },
+                    {
+                      "name": "Flag",
+                      "type": "boolean",
+                      "description": "True when the record is marked for attention in TheHive."
+                    },
+                    {
+                      "name": "TrafficLightProtocol",
+                      "type": "int",
+                      "description": "Numeric TLP classification controlling how widely the information may be shared."
+                    },
+                    {
+                      "name": "TrafficLightProtocolLabel",
+                      "type": "string",
+                      "description": "Display text for the record's information-sharing classification, such as AMBER."
+                    },
+                    {
+                      "name": "PermissibleActionsProtocol",
+                      "type": "int",
+                      "description": "Numeric PAP classification indicating what recipients may do with the information."
+                    },
+                    {
+                      "name": "PermissibleActionsProtocolLabel",
+                      "type": "string",
+                      "description": "Display text for the classification that limits actions recipients may take."
+                    },
+                    {
+                      "name": "Number",
+                      "type": "int",
+                      "description": "Human-readable case sequence identifier assigned by TheHive."
+                    },
+                    {
+                      "name": "Severity",
+                      "type": "int",
+                      "description": "Numeric priority level indicating the seriousness of a case or alert."
+                    },
+                    {
+                      "name": "SeverityLabel",
+                      "type": "string",
+                      "description": "Display text for the seriousness of a case or alert, such as High."
+                    },
+                    {
+                      "name": "StartDate",
+                      "type": "long",
+                      "description": "When the case or task began, in milliseconds since the Unix epoch."
+                    },
+                    {
+                      "name": "Stage",
+                      "type": "string",
+                      "description": "Broader lifecycle phase associated with the case or alert's current workflow status."
+                    },
+                    {
+                      "name": "Assignee",
+                      "type": "string",
+                      "description": "TheHive account responsible for handling the record."
+                    },
+                    {
+                      "name": "Tags",
+                      "type": "dynamic",
+                      "description": "Array of classification labels attached to the record for filtering and correlation."
+                    },
+                    {
+                      "name": "TheHiveCustomFields",
+                      "type": "dynamic",
+                      "description": "Structured values for organization-defined attributes attached to the record."
+                    },
+                    {
+                      "name": "UserPermissions",
+                      "type": "dynamic",
+                      "description": "Permissions returned for the querying account on this record."
+                    },
+                    {
+                      "name": "NewDate",
+                      "type": "long",
+                      "description": "First entry into the New workflow stage, in milliseconds since the Unix epoch."
+                    },
+                    {
+                      "name": "TimeToDetect",
+                      "type": "int",
+                      "description": "TheHive KPI for elapsed time from the original event to first entry into the New stage."
+                    },
+                    {
+                      "name": "Access",
+                      "type": "dynamic",
+                      "description": "TheHive access information identifying who may reach the record."
+                    },
+                    {
+                      "name": "TaskGroup",
+                      "type": "string",
+                      "description": "Category used to organize this task with related tasks in a case."
+                    },
+                    {
+                      "name": "TaskOrder",
+                      "type": "int",
+                      "description": "Numeric position used to display the task relative to other tasks."
+                    },
+                    {
+                      "name": "Mandatory",
+                      "type": "boolean",
+                      "description": "True when TheHive marks the task as required for the case workflow."
+                    },
+                    {
+                      "name": "ExtraData",
+                      "type": "dynamic",
+                      "description": "Additional structured attributes returned with the record outside its core fields."
+                    },
+                    {
+                      "name": "AlertSource",
+                      "type": "string",
+                      "description": "Originating system or feed identified by the producer of the alert."
+                    },
+                    {
+                      "name": "SourceRef",
+                      "type": "string",
+                      "description": "External identifier assigned by the alert producer, interpreted together with the alert source."
+                    },
+                    {
+                      "name": "Follow",
+                      "type": "boolean",
+                      "description": "True when the querying account has subscribed to updates for the record."
+                    },
+                    {
+                      "name": "ObservableCount",
+                      "type": "int",
+                      "description": "Total number of investigation artifacts, such as IP addresses or hashes, associated with the record."
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','dc','-', uniqueString(concat(variables('_solutionId'),'-','DataConnector','-',variables('_dataConnectorContentIdConnectorDefinition1'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentIdConnectorDefinition1'))]",
+      "apiVersion": "2022-09-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectorDefinitions",
+      "location": "[parameters('workspace-location')]",
+      "kind": "Customizable",
+      "properties": {
+        "connectorUiConfig": {
+          "id": "TheHiveConnector",
+          "title": "TheHive (via Codeless Connector Framework)",
+          "publisher": "TheHive",
+          "descriptionMarkdown": "The TheHive data connector provides the capability to ingest [TheHive](https://thehive-project.org/) security incident response platform data into Microsoft Sentinel through the REST API. Refer to [API documentation](https://docs.thehive-project.org/thehive/legacy/thehive3/api/api-guide/) for more information. The connector provides the ability to get cases, tasks, and alerts from TheHive and visualize them in Azure Sentinel.",
+          "graphQueries": [
+            {
+              "metricName": "Total data received",
+              "legend": "The Hive Events",
+              "baseQuery": "TheHiveData"
+            },
+            {
+              "metricName": "Cases only",
+              "legend": "TheHiveData Cases",
+              "baseQuery": "TheHiveData | where ObjectType == \"Case\""
+            },
+            {
+              "metricName": "Alerts only",
+              "legend": "TheHiveData Alerts",
+              "baseQuery": "TheHiveData | where ObjectType == \"Alert\""
+            }
+          ],
+          "sampleQueries": [
+            {
+              "description": "All TheHive events",
+              "query": "TheHiveData\n| sort by TimeGenerated desc"
+            },
+            {
+              "description": "Get sample of TheHive events",
+              "query": "TheHiveData\n| take 10"
+            },
+            {
+              "description": "Summary by entity type",
+              "query": "TheHiveData\n| summarize count() by ObjectType"
+            }
+          ],
+          "dataTypes": [
+            {
+              "name": "TheHiveData",
+              "lastDataReceivedQuery": "TheHiveData\n| where TimeGenerated > ago(12h)\n| summarize Time = max(TimeGenerated)\n| where isnotempty(Time)"
+            }
+          ],
+          "connectivityCriteria": [
+            {
+              "type": "HasDataConnectors"
+            }
+          ],
+          "availability": {
+            "isPreview": false,
+            "status": 1
+          },
+          "permissions": {
+            "resourceProvider": [
+              {
+                "provider": "Microsoft.OperationalInsights/workspaces",
+                "permissionsDisplayText": "Read and Write permissions are required.",
+                "providerDisplayName": "Workspace",
+                "scope": "Workspace",
+                "requiredPermissions": {
+                  "write": true,
+                  "read": true,
+                  "delete": true,
+                  "action": false
+                }
+              }
+            ],
+            "customs": [
+              {
+                "name": "TheHive API access",
+                "description": "**TheHive API Version 4 and above** access is required for the TheHive API."
+              }
+            ]
+          },
+          "instructionSteps": [
+            {
+              "title": "Upgrade an existing connection",
+              "description": "Disconnect the legacy connection before upgrading.",
+              "instructions": [
+                {
+                  "type": "Markdown",
+                  "parameters": {
+                    "content": "Before upgrading, open the existing TheHive connector page and select **Disconnect**. After upgrading, add a connection with a unique alias, TheHive base URL, and API key, then verify that data is arriving.\n\nIf you already upgraded and cannot see or manage the legacy connection, an empty grid does not mean it stopped. Do not add a connection for the same endpoint until the legacy connection is confirmed disconnected."
+                  }
+                }
+              ]
+            },
+            {
+              "title": "TheHive connections",
+              "description": "Add independent TheHive connections. Select one or more connections to delete them.",
+              "instructions": [
+                {
+                  "type": "DataConnectorsGrid",
+                  "parameters": {
+                    "mapping": [
+                      {
+                        "columnName": "Connection Alias",
+                        "columnValue": "properties.addOnAttributes.friendlyName"
+                      },
+                      {
+                        "columnName": "TheHive Base URL",
+                        "columnValue": "properties.addOnAttributes.theHiveBaseUrl"
+                      }
+                    ],
+                    "menuItems": [
+                      "DeleteConnector"
+                    ],
+                    "isMultiSelect": true
+                  }
+                },
+                {
+                  "type": "ContextPane",
+                  "parameters": {
+                    "isPrimary": true,
+                    "label": "Add Connection",
+                    "title": "Add TheHive connection",
+                    "subtitle": "Configure a new connection",
+                    "contextPaneType": "DataConnectorsContextPane",
+                    "instructionSteps": [
+                      {
+                        "title": "Connection settings",
+                        "description": "Provide the connection parameters for this data source.",
+                        "instructions": [
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "Connection Alias",
+                              "placeholder": "Enter a unique alias for this connection",
+                              "type": "text",
+                              "name": "friendlyName",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "InfoMessage",
+                            "parameters": {
+                              "text": "Use a different alias for each independent connection, even when connecting to the same TheHive instance. Reusing an alias updates that connection rather than creating a new one.",
+                              "visible": true,
+                              "inline": true
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "TheHive Base URL",
+                              "placeholder": "https://thehive.example.com",
+                              "type": "text",
+                              "name": "theHiveBaseUrl",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "Markdown",
+                            "parameters": {
+                              "content": "Get the API key from your TheHive user profile settings (or a dedicated user created for this purpose)."
+                            }
+                          },
+                          {
+                            "type": "Textbox",
+                            "parameters": {
+                              "label": "API Key",
+                              "placeholder": "API key for TheHive API",
+                              "type": "password",
+                              "name": "apiKey",
+                              "validations": {
+                                "required": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnectorDefinition1')))]",
+      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+      "properties": {
+        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectorDefinitions', variables('_dataConnectorContentIdConnectorDefinition1'))]",
+        "contentId": "[variables('_dataConnectorContentIdConnectorDefinition1')]",
+        "kind": "DataConnector",
+        "version": "[variables('dataConnectorCCPVersion')]",
+        "source": {
+          "sourceId": "[variables('_solutionId')]",
+          "name": "[variables('_solutionName')]",
+          "kind": "Solution"
+        },
+        "author": {
+          "name": "Microsoft",
+          "email": "[variables('_email')]"
+        },
+        "support": {
+          "name": "Microsoft Corporation",
+          "email": "support@microsoft.com",
+          "tier": "Microsoft",
+          "link": "https://support.microsoft.com"
+        },
+        "dependencies": {
+          "criteria": [
+            {
+              "version": "[variables('dataConnectorCCPVersion')]",
+              "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+              "kind": "ResourcesDataConnector"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/', variables('dataConnectorTemplateNameConnections1'), variables('dataConnectorCCPVersion'))]",
+      "location": "[parameters('workspace-location')]",
+      "dependsOn": [
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
+      ],
+      "properties": {
+        "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+        "displayName": "TheHive (via Codeless Connector Framework)",
+        "contentKind": "ResourcesDataConnector",
+        "mainTemplate": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "[variables('dataConnectorCCPVersion')]",
+          "parameters": {
+            "guidValue": {
+              "defaultValue": "[[newGuid()]",
+              "type": "securestring"
+            },
+            "innerWorkspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "connectorDefinitionName": {
+              "defaultValue": "TheHive (via Codeless Connector Framework)",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "workspace": {
+              "defaultValue": "[parameters('workspace')]",
+              "type": "securestring"
+            },
+            "dcrConfig": {
+              "defaultValue": {
+                "dataCollectionEndpoint": "data collection Endpoint",
+                "dataCollectionRuleImmutableId": "data collection rule immutableId"
+              },
+              "type": "object"
+            },
+            "friendlyName": {
+              "defaultValue": "friendlyName",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "theHiveBaseUrl": {
+              "defaultValue": "theHiveBaseUrl",
+              "type": "securestring",
+              "minLength": 1
+            },
+            "apiKey": {
+              "defaultValue": "apiKey",
+              "type": "securestring",
+              "minLength": 1
+            }
+          },
+          "variables": {
+            "_dataConnectorContentIdConnections1": "[variables('_dataConnectorContentIdConnections1')]"
+          },
+          "resources": [
+            {
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', variables('_dataConnectorContentIdConnections1')))]",
+              "apiVersion": "2022-01-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
+              "properties": {
+                "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentIdConnections1'))]",
+                "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+                "kind": "ResourcesDataConnector",
+                "version": "[variables('dataConnectorCCPVersion')]",
+                "source": {
+                  "sourceId": "[variables('_solutionId')]",
+                  "name": "[variables('_solutionName')]",
+                  "kind": "Solution"
                 },
                 "author": {
                   "name": "Microsoft",
@@ -271,223 +1036,102 @@
                   "link": "https://support.microsoft.com"
                 }
               }
+            },
+            {
+              "name": "[[concat('parameters('workspace')', '/Microsoft.SecurityInsights/','TheHiveData' , uniqueString(parameters('friendlyName')) )]",
+              "apiVersion": "2023-02-01-preview",
+              "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+              "location": "[parameters('workspace-location')]",
+              "kind": "RestApiPoller",
+              "properties": {
+                "auth": {
+                  "type": "APIKey",
+                  "ApiKey": "[[parameters('apiKey')]",
+                  "ApiKeyName": "Authorization",
+                  "ApiKeyIdentifier": "Bearer"
+                },
+                "request": {
+                  "apiEndpoint": "[[concat(parameters('theHiveBaseUrl'),'/api/v1/query')]",
+                  "httpMethod": "POST",
+                  "queryWindowInMin": 5,
+                  "queryTimeFormat": "UnixTimestampInMills",
+                  "retryCount": 4,
+                  "timeoutInSeconds": 30,
+                  "isPostPayloadJson": true,
+                  "headers": {
+                    "Content-Type": "application/json"
+                  },
+                  "queryParametersTemplate": "{\r\n    \"query\": [\r\n        {\"_name\": \"listAny\"},\r\n        {\r\n            \"_name\": \"filter\",\r\n            \"_or\": [\r\n                {\r\n                    \"_and\": [\r\n                        {\"_gte\": {\"_field\": \"_updatedAt\", \"_value\": {_QueryWindowStartTime} } },\r\n                        {\"_lt\": {\"_field\": \"_updatedAt\", \"_value\": {_QueryWindowEndTime} } }\r\n                    ]\r\n                },\r\n                {\r\n                    \"_and\": [\r\n                        {\"_gte\": {\"_field\": \"_createdAt\", \"_value\": {_QueryWindowStartTime} } },\r\n                        {\"_lt\": {\"_field\": \"_createdAt\", \"_value\": {_QueryWindowEndTime} } }\r\n                    ]\r\n                }\r\n            ]\r\n        },\r\n        {\"from\": 0, \"to\": 100, \"_name\": \"page\"}\r\n    ]\r\n}"
+                },
+                "response": {
+                  "eventsJsonPaths": [
+                    "$[*]"
+                  ],
+                  "format": "json"
+                },
+                "paging": {
+                  "pagingType": "Offset",
+                  "offsetParaName": "$.query[2].from",
+                  "offsetEndParaName": "$.query[2].to",
+                  "pageSize": 100
+                },
+                "connectorDefinitionName": "TheHiveConnector",
+                "dataType": "TheHiveData",
+                "dcrConfig": {
+                  "streamName": "Custom-TheHiveData_CL",
+                  "dataCollectionEndpoint": "[[parameters('dcrConfig').dataCollectionEndpoint]",
+                  "dataCollectionRuleImmutableId": "[[parameters('dcrConfig').dataCollectionRuleImmutableId]"
+                },
+                "addOnAttributes": {
+                  "friendlyName": "[[parameters('friendlyName')]",
+                  "theHiveBaseUrl": "[[parameters('theHiveBaseUrl')]"
+                }
+              }
             }
           ]
-        }
-      }
-    },
-    {
-      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
-      "apiVersion": "2022-01-01-preview",
-      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('DataConnector-', last(split(variables('_dataConnectorId1'),'/'))))]",
-      "dependsOn": [
-        "[variables('_dataConnectorId1')]"
-      ],
-      "location": "[parameters('workspace-location')]",
-      "properties": {
-        "parentId": "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/dataConnectors', variables('_dataConnectorContentId1'))]",
-        "contentId": "[variables('_dataConnectorContentId1')]",
-        "kind": "DataConnector",
-        "version": "[variables('dataConnectorVersion1')]",
-        "source": {
-          "kind": "Solution",
-          "name": "TheHive",
-          "sourceId": "[variables('_solutionId')]"
         },
-        "author": {
-          "name": "Microsoft",
-          "email": "[variables('_email')]"
-        },
-        "support": {
-          "name": "Microsoft Corporation",
-          "email": "support@microsoft.com",
-          "tier": "Microsoft",
-          "link": "https://support.microsoft.com"
-        }
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "contentProductId": "[concat(take(variables('_solutionId'), 50),'-','rdc','-', uniqueString(concat(variables('_solutionId'),'-','ResourcesDataConnector','-',variables('_dataConnectorContentIdConnections1'),'-', variables('dataConnectorCCPVersion'))))]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "version": "[variables('dataConnectorCCPVersion')]"
       }
     },
     {
-      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',variables('_dataConnectorContentId1'))]",
-      "apiVersion": "2021-03-01-preview",
-      "type": "Microsoft.OperationalInsights/workspaces/providers/dataConnectors",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
+      "name": "[variables('parserObject1').parserTemplateSpecName1]",
       "location": "[parameters('workspace-location')]",
-      "kind": "GenericUI",
-      "properties": {
-        "connectorUiConfig": {
-          "title": "TheHive Project - TheHive (using Azure Function)",
-          "publisher": "TheHive Project",
-          "descriptionMarkdown": "The [TheHive](http://thehive-project.org/) data connector provides the capability to ingest common TheHive events into Microsoft Sentinel through Webhooks. TheHive can notify external system of modification events (case creation, alert update, task assignment) in real time. When a change occurs in the TheHive, an HTTPS POST request with event information is sent to a callback data connector URL.  Refer to [Webhooks documentation](https://docs.thehive-project.org/thehive/legacy/thehive3/admin/webhooks/) for more information. The connector provides ability to get events which helps to examine potential security risks, analyze your team's use of collaboration, diagnose configuration problems and more.",
-          "graphQueries": [
-            {
-              "metricName": "Total data received",
-              "legend": "TheHive_CL",
-              "baseQuery": "TheHive_CL"
-            }
-          ],
-          "dataTypes": [
-            {
-              "name": "TheHive_CL",
-              "lastDataReceivedQuery": "TheHive_CL\n            | summarize Time = max(TimeGenerated)\n            | where isnotempty(Time)"
-            }
-          ],
-          "connectivityCriterias": [
-            {
-              "type": "IsConnectedQuery",
-              "value": [
-                "TheHive_CL\n            | summarize LastLogReceived = max(TimeGenerated)\n            | project IsConnected = LastLogReceived > ago(30d)"
-              ]
-            }
-          ],
-          "sampleQueries": [
-            {
-              "description": "TheHive Events - All Activities.",
-              "query": "TheHive\n | sort by TimeGenerated desc"
-            }
-          ],
-          "availability": {
-            "status": 1,
-            "isPreview": false
-          },
-          "permissions": {
-            "resourceProvider": [
-              {
-                "provider": "Microsoft.OperationalInsights/workspaces",
-                "permissionsDisplayText": "read and write permissions on the workspace are required.",
-                "providerDisplayName": "Workspace",
-                "scope": "Workspace",
-                "requiredPermissions": {
-                  "write": true,
-                  "read": true,
-                  "delete": true
-                }
-              },
-              {
-                "provider": "Microsoft.OperationalInsights/workspaces/sharedKeys",
-                "permissionsDisplayText": "read permissions to shared keys for the workspace are required. [See the documentation to learn more about workspace keys](https://docs.microsoft.com/azure/azure-monitor/platform/agent-windows#obtain-workspace-id-and-key).",
-                "providerDisplayName": "Keys",
-                "scope": "Workspace",
-                "requiredPermissions": {
-                  "action": true
-                }
-              }
-            ],
-            "customs": [
-              {
-                "name": "Microsoft.Web/sites permissions",
-                "description": "Read and write permissions to Azure Functions to create a Function App is required. [See the documentation to learn more about Azure Functions](https://docs.microsoft.com/azure/azure-functions/)."
-              },
-              {
-                "name": "Webhooks Credentials/permissions",
-                "description": "**TheHiveBearerToken**, **Callback URL** are required for working Webhooks. See the documentation to learn more about [configuring Webhooks](https://docs.thehive-project.org/thehive/installation-and-configuration/configuration/webhooks/)."
-              }
-            ]
-          },
-          "instructionSteps": [
-            {
-              "description": ">**NOTE:** This data connector uses Azure Functions based on HTTP Trigger for waiting POST requests with logs to pull its logs into Microsoft Sentinel. This might result in additional data ingestion costs. Check the [Azure Functions pricing page](https://azure.microsoft.com/pricing/details/functions/) for details."
-            },
-            {
-              "description": ">**(Optional Step)** Securely store workspace and API authorization key(s) or token(s) in Azure Key Vault. Azure Key Vault provides a secure mechanism to store and retrieve key values. [Follow these instructions](https://docs.microsoft.com/azure/app-service/app-service-key-vault-references) to use Azure Key Vault with an Azure Function App."
-            },
-            {
-              "description": ">**NOTE:** This data connector depends on a parser based on a Kusto Function to work as expected [**TheHive**](https://aka.ms/sentinel-TheHive-parser) which is deployed with the Microsoft Sentinel Solution."
-            },
-            {
-              "description": "**STEP 1 - Configuration steps for the TheHive**\n\n Follow the [instructions](https://docs.thehive-project.org/thehive/installation-and-configuration/configuration/webhooks/) to configure Webhooks.\n\n1. Authentication method is *Beared Auth*.\n2. Generate the **TheHiveBearerToken** according to your password policy.\n3. Setup Webhook notifications in the *application.conf* file including **TheHiveBearerToken** parameter."
-            },
-            {
-              "description": "**STEP 2 - Choose ONE from the following two deployment options to deploy the connector and the associated Azure Function**\n\n>**IMPORTANT:** Before deploying the TheHive data connector, have the Workspace ID and Workspace Primary Key (can be copied from the following).",
-              "instructions": [
-                {
-                  "parameters": {
-                    "fillWith": [
-                      "WorkspaceId"
-                    ],
-                    "label": "Workspace ID"
-                  },
-                  "type": "CopyableLabel"
-                },
-                {
-                  "parameters": {
-                    "fillWith": [
-                      "PrimaryKey"
-                    ],
-                    "label": "Primary Key"
-                  },
-                  "type": "CopyableLabel"
-                }
-              ]
-            },
-            {
-              "description": "Use this method for automated deployment of the TheHive data connector using an ARM Template.\n\n1. Click the **Deploy to Azure** button below. \n\n\t[![Deploy To Azure](https://aka.ms/deploytoazurebutton)](https://aka.ms/sentinel-TheHive-azuredeploy)\n2. Select the preferred **Subscription**, **Resource Group** and **Location**. \n> **NOTE:** Within the same resource group, you can't mix Windows and Linux apps in the same region. Select existing resource group without Windows apps in it or create new resource group.\n3. Enter the **TheHiveBearerToken** and deploy. \n4. Mark the checkbox labeled **I agree to the terms and conditions stated above**. \n5. Click **Purchase** to deploy.\n6. After deploying open Function App page, select your app, go to the **Functions** and click **Get Function Url** copy it and follow p.7 from STEP 1.",
-              "title": "Option 1 - Azure Resource Manager (ARM) Template"
-            },
-            {
-              "description": "Use the following step-by-step instructions to deploy the TheHive data connector manually with Azure Functions (Deployment via Visual Studio Code).",
-              "title": "Option 2 - Manual Deployment of Azure Functions"
-            },
-            {
-              "description": "**1. Deploy a Function App**\n\n> **NOTE:** You will need to [prepare VS code](https://docs.microsoft.com/azure/azure-functions/functions-create-first-function-python#prerequisites) for Azure function development.\n\n1. Download the [Azure Function App](https://aka.ms/sentinel-TheHive-functionapp) file. Extract archive to your local development computer.\n2. Start VS Code. Choose File in the main menu and select Open Folder.\n3. Select the top level folder from extracted files.\n4. Choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose the **Deploy to function app** button.\nIf you aren't already signed in, choose the Azure icon in the Activity bar, then in the **Azure: Functions** area, choose **Sign in to Azure**\nIf you're already signed in, go to the next step.\n5. Provide the following information at the prompts:\n\n\ta. **Select folder:** Choose a folder from your workspace or browse to one that contains your function app.\n\n\tb. **Select Subscription:** Choose the subscription to use.\n\n\tc. Select **Create new Function App in Azure** (Don't choose the Advanced option)\n\n\td. **Enter a globally unique name for the function app:** Type a name that is valid in a URL path. The name you type is validated to make sure that it's unique in Azure Functions. (e.g. TheHiveXXXXX).\n\n\te. **Select a runtime:** Choose Python 3.8.\n\n\tf. Select a location for new resources. For better performance and lower costs choose the same [region](https://azure.microsoft.com/regions/) where Microsoft Sentinel is located.\n\n6. Deployment will begin. A notification is displayed after your function app is created and the deployment package is applied.\n7. Go to Azure Portal for the Function App configuration."
-            },
-            {
-              "description": "**2. Configure the Function App**\n\n1. In the Function App, select the Function App Name and select **Configuration**.\n2. In the **Application settings** tab, select ** New application setting**.\n3. Add each of the following application settings individually, with their respective string values (case-sensitive): \n\t\tTheHiveBearerToken\n\t\tWorkspaceID\n\t\tWorkspaceKey\n\t\tlogAnalyticsUri (optional)\n> - Use logAnalyticsUri to override the log analytics API endpoint for dedicated cloud. For example, for public cloud, leave the value empty; for Azure GovUS cloud environment, specify the value in the following format: `https://<CustomerId>.ods.opinsights.azure.us`.\n4. Once all application settings have been entered, click **Save**."
-            }
-          ],
-          "id": "[variables('_uiConfigId1')]",
-          "additionalRequirementBanner": ">This data connector depends on a parser based on a Kusto Function to work as expected [**TheHive**](https://aka.ms/sentinel-TheHive-parser) which is deployed with the Microsoft Sentinel Solution."
-        }
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
-      "name": "[variables('parserTemplateSpecName1')]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Parser"
-      },
-      "properties": {
-        "description": "TheHive Data Parser with template",
-        "displayName": "TheHive Data Parser template"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('parserTemplateSpecName1'),'/',variables('parserVersion1'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Parser"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('parserTemplateSpecName1'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "TheHive Data Parser with template version 2.0.2",
+        "description": "parser_TheHiveDataAliasFunction Data Parser with template version 3.1.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
-          "contentVersion": "[variables('parserVersion1')]",
+          "contentVersion": "[variables('parserObject1').parserVersion1]",
           "parameters": {},
           "variables": {},
           "resources": [
             {
-              "name": "[variables('_parserName1')]",
-              "apiVersion": "2020-08-01",
+              "name": "[variables('parserObject1')._parserName1]",
+              "apiVersion": "2025-07-01",
               "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
               "location": "[parameters('workspace-location')]",
               "properties": {
                 "eTag": "*",
-                "displayName": "TheHive Data Parser",
-                "category": "Samples",
-                "functionAlias": "TheHive",
-                "query": "\nlet TheHive_view  = view () { \r\n    TheHive_CL\r\n    | extend \r\n                EventVendor=\"TheHive Project\",\r\n                EventProduct=\"TheHive\",\r\n                ObjectUpdatedBy=column_ifexists('object_updatedBy_s', ''),\r\n                ObjectUpdatedAt=unixtime_milliseconds_todatetime(column_ifexists('object_updatedAt_d', '')),\r\n                Operation=column_ifexists('operation_s', ''),\r\n                ObjectType=column_ifexists('objectType_s', column_ifexists('object__type_s', '')),\r\n                ObjectId=column_ifexists('objectId_s', column_ifexists('object_id_s', '')),\r\n                StartDate=unixtime_milliseconds_todatetime(column_ifexists('startDate_d', '')),\r\n                RequestId=column_ifexists('requestId_s', ''),\r\n                DetailsDescription=column_ifexists('details_description_s', ''),\r\n                DetailsFlag=column_ifexists('details_flag_b', ''),\r\n                DetailsTitle=column_ifexists('details_title_s', ''),\r\n                DetailsStatus=column_ifexists('details_status_s', ''),\r\n                DetailsOwner=column_ifexists('details_owner_s', ''),\r\n                DetailsCaseId=column_ifexists('details_caseId_d', ''),\r\n                DetailsSeverity=column_ifexists('details_severity_d', ''),\r\n                DetailsTlp=column_ifexists('details_tlp_d', ''),\r\n                DetailsStartDate=unixtime_milliseconds_todatetime(column_ifexists('details_startDate_d', '')),\r\n                DetailsTags=column_ifexists('details_tags_s', ''),\r\n                Base=column_ifexists('base_b', ''),\r\n                RootId=column_ifexists('rootId_s', ''),\r\n                ObjectCreatedBy=column_ifexists('object_createdBy_s', ''),\r\n                ObjectDescription=column_ifexists('object_description_s', ''),\r\n                ObjectFlag=column_ifexists('object_flag_b', ''),\r\n                ObjectUser=column_ifexists('object_user_s', ''),\r\n                ObjectTitle=column_ifexists('object_title_s', ''),\r\n                ObjectStatus=column_ifexists('object_status_s', ''),\r\n                ObjectOwner=column_ifexists('object_owner_s', ''),\r\n                ObjectCreatedAt=unixtime_milliseconds_todatetime(column_ifexists('object_createdAt_d', '')),\r\n                ObjectCaseId=column_ifexists('object_caseId_d', ''),\r\n                ObjectSeverity=column_ifexists('object_severity_d', ''),\r\n                ObjectTlp=column_ifexists('object_tlp_d', ''),\r\n                ObjectStartDate=unixtime_milliseconds_todatetime(column_ifexists('object_startDate_d', '')),\r\n                ObjectTags=column_ifexists('object_tags_s', '')\r\n    | project\r\n                TimeGenerated, \r\n                EventVendor,\r\n                EventProduct,\r\n                ObjectUpdatedBy,\r\n                ObjectUpdatedAt,\r\n                Operation,\r\n                ObjectType,\r\n                ObjectId,\r\n                StartDate,\r\n                RequestId,\r\n                DetailsDescription,\r\n                DetailsFlag,\r\n                DetailsTitle,\r\n                DetailsStatus,\r\n                DetailsOwner,\r\n                DetailsCaseId,\r\n                DetailsSeverity,\r\n                DetailsTlp,\r\n                DetailsStartDate,\r\n                DetailsTags,\r\n                Base,\r\n                RootId,\r\n                ObjectCreatedBy,\r\n                ObjectDescription,\r\n                ObjectFlag,\r\n                ObjectUser,\r\n                ObjectTitle,\r\n                ObjectStatus,\r\n                ObjectOwner,\r\n                ObjectCreatedAt,\r\n                ObjectCaseId,\r\n                ObjectSeverity,\r\n                ObjectTlp,\r\n                ObjectStartDate,\r\n                ObjectTags    \r\n};\r\nTheHive_view",
-                "version": 1,
+                "displayName": "TheHiveData",
+                "category": "Microsoft Sentinel Parser",
+                "functionAlias": "TheHiveData",
+                "query": "union isfuzzy=true TheHiveData_CL, SentinelTheHiveData",
+                "functionParameters": "",
+                "version": 2,
                 "tags": [
                   {
                     "name": "description",
-                    "value": "TheHive Data Parser"
+                    "value": "TheHiveData"
                   }
                 ]
               }
@@ -495,15 +1139,15 @@
             {
               "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
               "apiVersion": "2022-01-01-preview",
-              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('_parserId1'),'/'))))]",
+              "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject1')._parserId1,'/'))))]",
               "dependsOn": [
-                "[variables('_parserName1')]"
+                "[variables('parserObject1')._parserId1]"
               ],
               "properties": {
-                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName1'))]",
-                "contentId": "[variables('_parserContentId1')]",
+                "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'TheHiveData')]",
+                "contentId": "[variables('parserObject1').parserContentId1]",
                 "kind": "Parser",
-                "version": "[variables('parserVersion1')]",
+                "version": "[variables('parserObject1').parserVersion1]",
                 "source": {
                   "name": "TheHive",
                   "kind": "Solution",
@@ -522,36 +1166,54 @@
               }
             }
           ]
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('parserObject1').parserContentId1]",
+        "contentKind": "Parser",
+        "displayName": "TheHiveData",
+        "contentProductId": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.0.0')))]",
+        "id": "[concat(take(variables('_solutionId'),50),'-','pr','-', uniqueString(concat(variables('_solutionId'),'-','Parser','-',variables('parserObject1').parserContentId1,'-', '1.0.0')))]",
+        "version": "[variables('parserObject1').parserVersion1]"
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
-      "apiVersion": "2021-06-01",
-      "name": "[variables('_parserName1')]",
+      "apiVersion": "2025-07-01",
+      "name": "[variables('parserObject1')._parserName1]",
       "location": "[parameters('workspace-location')]",
       "properties": {
         "eTag": "*",
-        "displayName": "TheHive Data Parser",
-        "category": "Samples",
-        "functionAlias": "TheHive",
-        "query": "\nlet TheHive_view  = view () { \r\n    TheHive_CL\r\n    | extend \r\n                EventVendor=\"TheHive Project\",\r\n                EventProduct=\"TheHive\",\r\n                ObjectUpdatedBy=column_ifexists('object_updatedBy_s', ''),\r\n                ObjectUpdatedAt=unixtime_milliseconds_todatetime(column_ifexists('object_updatedAt_d', '')),\r\n                Operation=column_ifexists('operation_s', ''),\r\n                ObjectType=column_ifexists('objectType_s', column_ifexists('object__type_s', '')),\r\n                ObjectId=column_ifexists('objectId_s', column_ifexists('object_id_s', '')),\r\n                StartDate=unixtime_milliseconds_todatetime(column_ifexists('startDate_d', '')),\r\n                RequestId=column_ifexists('requestId_s', ''),\r\n                DetailsDescription=column_ifexists('details_description_s', ''),\r\n                DetailsFlag=column_ifexists('details_flag_b', ''),\r\n                DetailsTitle=column_ifexists('details_title_s', ''),\r\n                DetailsStatus=column_ifexists('details_status_s', ''),\r\n                DetailsOwner=column_ifexists('details_owner_s', ''),\r\n                DetailsCaseId=column_ifexists('details_caseId_d', ''),\r\n                DetailsSeverity=column_ifexists('details_severity_d', ''),\r\n                DetailsTlp=column_ifexists('details_tlp_d', ''),\r\n                DetailsStartDate=unixtime_milliseconds_todatetime(column_ifexists('details_startDate_d', '')),\r\n                DetailsTags=column_ifexists('details_tags_s', ''),\r\n                Base=column_ifexists('base_b', ''),\r\n                RootId=column_ifexists('rootId_s', ''),\r\n                ObjectCreatedBy=column_ifexists('object_createdBy_s', ''),\r\n                ObjectDescription=column_ifexists('object_description_s', ''),\r\n                ObjectFlag=column_ifexists('object_flag_b', ''),\r\n                ObjectUser=column_ifexists('object_user_s', ''),\r\n                ObjectTitle=column_ifexists('object_title_s', ''),\r\n                ObjectStatus=column_ifexists('object_status_s', ''),\r\n                ObjectOwner=column_ifexists('object_owner_s', ''),\r\n                ObjectCreatedAt=unixtime_milliseconds_todatetime(column_ifexists('object_createdAt_d', '')),\r\n                ObjectCaseId=column_ifexists('object_caseId_d', ''),\r\n                ObjectSeverity=column_ifexists('object_severity_d', ''),\r\n                ObjectTlp=column_ifexists('object_tlp_d', ''),\r\n                ObjectStartDate=unixtime_milliseconds_todatetime(column_ifexists('object_startDate_d', '')),\r\n                ObjectTags=column_ifexists('object_tags_s', '')\r\n    | project\r\n                TimeGenerated, \r\n                EventVendor,\r\n                EventProduct,\r\n                ObjectUpdatedBy,\r\n                ObjectUpdatedAt,\r\n                Operation,\r\n                ObjectType,\r\n                ObjectId,\r\n                StartDate,\r\n                RequestId,\r\n                DetailsDescription,\r\n                DetailsFlag,\r\n                DetailsTitle,\r\n                DetailsStatus,\r\n                DetailsOwner,\r\n                DetailsCaseId,\r\n                DetailsSeverity,\r\n                DetailsTlp,\r\n                DetailsStartDate,\r\n                DetailsTags,\r\n                Base,\r\n                RootId,\r\n                ObjectCreatedBy,\r\n                ObjectDescription,\r\n                ObjectFlag,\r\n                ObjectUser,\r\n                ObjectTitle,\r\n                ObjectStatus,\r\n                ObjectOwner,\r\n                ObjectCreatedAt,\r\n                ObjectCaseId,\r\n                ObjectSeverity,\r\n                ObjectTlp,\r\n                ObjectStartDate,\r\n                ObjectTags    \r\n};\r\nTheHive_view",
-        "version": 1
+        "displayName": "TheHiveData",
+        "category": "Microsoft Sentinel Parser",
+        "functionAlias": "TheHiveData",
+        "query": "union isfuzzy=true TheHiveData_CL, SentinelTheHiveData",
+        "functionParameters": "",
+        "version": 2,
+        "tags": [
+          {
+            "name": "description",
+            "value": "TheHiveData"
+          }
+        ]
       }
     },
     {
       "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
       "apiVersion": "2022-01-01-preview",
       "location": "[parameters('workspace-location')]",
-      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('_parserId1'),'/'))))]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('Parser-', last(split(variables('parserObject1')._parserId1,'/'))))]",
       "dependsOn": [
-        "[variables('_parserId1')]"
+        "[variables('parserObject1')._parserId1]"
       ],
       "properties": {
-        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), variables('parserName1'))]",
-        "contentId": "[variables('_parserContentId1')]",
+        "parentId": "[resourceId('Microsoft.OperationalInsights/workspaces/savedSearches', parameters('workspace'), 'TheHiveData')]",
+        "contentId": "[variables('parserObject1').parserContentId1]",
         "kind": "Parser",
-        "version": "[variables('parserVersion1')]",
+        "version": "[variables('parserObject1').parserVersion1]",
         "source": {
           "kind": "Solution",
           "name": "TheHive",
@@ -570,33 +1232,15 @@
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName1')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "LogicAppsCustomConnector"
-      },
-      "properties": {
-        "description": "TheHiveConnector",
-        "displayName": "TheHiveConnector"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName1'),'/',variables('playbookVersion1'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "LogicAppsCustomConnector"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName1'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "TheHiveConnector Playbook with template version 2.0.2",
+        "description": "TheHiveConnector Playbook with template version 3.1.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion1')]",
@@ -631,7 +1275,7 @@
             }
           },
           "variables": {
-            "serviceUrl": "[[uri(concat(parameters('Http Scheme'), '://', parameters('API Hostname'), ':'), parameters('API Port'))]",
+            "service": "[[concat(parameters('Http Scheme'), '://', parameters('API Hostname'), ':', parameters('API Port'))]",
             "operationId-create_alert": "create_alert",
             "_operationId-create_alert": "[[variables('operationId-create_alert')]",
             "operationId-create_case": "create_case",
@@ -647,8 +1291,8 @@
             "operationId-create_observable_alert": "create_observable_alert",
             "_operationId-create_observable_alert": "[[variables('operationId-create_observable_alert')]",
             "workspace-location-inline": "[concat('[resourceGroup().locatio', 'n]')]",
-            "playbookContentId": "TheHiveConnector",
-            "playbookId": "[[resourceId('Microsoft.Web/customApis', parameters('ConnectorName'))]",
+            "playbookContentId1": "TheHiveConnector",
+            "playbookId1": "[[resourceId('Microsoft.Web/customApis', parameters('ConnectorName'))]",
             "workspace-name": "[parameters('workspace')]",
             "workspaceResourceId": "[[resourceId('microsoft.OperationalInsights/Workspaces', variables('workspace-name'))]"
           },
@@ -712,7 +1356,8 @@
                   "gateway": {
                     "type": "gatewaySetting",
                     "gatewaySettings": {
-                      "dataSourceType": "CustomConnector"
+                      "dataSourceType": "CustomConnector",
+                      "connectionDetails": "[variables('TemplateEmptyArray')]"
                     },
                     "uiDefinition": {
                       "constraints": {
@@ -733,13 +1378,14 @@
                 "displayName": "[[parameters('ConnectorName')]",
                 "iconUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGUAAABzCAYAAACB88xJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAAwmSURBVHhe7Z35kyRFHcX9j9Q1QEEkBBVQFDVQwQvxxAvvQFBRPBARL1AxvPAKdEFXMSRUUDG8XRXcnvvo6emd6Tl6uiuzqkZ+bvPVRC+dVa+qK4/qqVn6h09sxM6rzKx6XXl+M+sp/fDxwZR6MTWlhkxNqSFTU2rI1JQaMjWlhkxNqSFTU2rI1JQaMjWlhkxNqSFTU2rI1JQaMjWlhhyaKXLzxwPZvrN2iM59g6C3TMs8KQ7FlGj1/YP9U0+tLdHKe2i5J8XETRGbJ+iDqBty62e0/JNgoqYEUgzihVfSh1A34oUrVXn79D6qZqKmyPbdmZtn9fphETfOTZXtq/Q+qmZipgS9pcH+7IXaTUerH6Taw0JufF8r3/7Mearcs1RbJRMzJVy7Rb9hRb+/RrWHCaqt0TKGqzdRXZVMxBSx+2ftRpObbX+Fag+bYPv3mbKK7YeptiomYkq08g7tJuPZ51NdXYhW3quVN1q6luqqonJTROen2g0C2fk51dYF0V/OlnnjB1RbBZWagi5luo6e9K/OlnD9Dq3c8dxlgyDYoFrfVGqKbH9NuzEQdP9FtXUjkDLTWwxbn6Na31RmStBbUDd1gX5TzZuptq6IzZ9o5Qeie5JqfVKZKeHazdrNxI3zBn2xS7UMsf2bpKpDm8T+bkqS3sr1A7l5D/17HtHia7T7iFbfR3U+qcSUYOeP2o2AcOPbVMvAAxy9Vuz+lepK02+qgeCznyjL2me5jhDsZLvzovMA1fqiElPi5eu0m4jmr6S6POTGPfr1jp2DsHmjlp6JKSBs3qBdHy9elbQ5TOsD76aIznHtBoDc+S3V5iH2TmXSsH5bRFd7S5K0OmZVIu0it++mWh94NSWQvUE8/zKt8BiIMe048HZo6Vi+LWH7Li2deO5SqhuHXE+lM/Mc1ZlZpFpXvJqSfgAg2Jun2nHgzUinhbaBaXMhbwmqRqodA6qrePYFWlrozDCtK95MCXpzSQ9LK/T67VRblvTbgraB6fLIzCbMnJ8YxbRlYLMTYucRqnXBmylR86NaYTEC7st9qi2L69uCqmr0WrzJTGdCtPRGLc1o+S1U54IXU9jMKgIjmNYU2wdLDXV4S4awLnK4eS/V2uLFFPxaRgsZLb2Z6mxIVxm2pphWfUWEax/X0o7nXzwIgi2qtcHZFLwRowUEous42EsxHGckPTCDXzvGI8l1C2qc5OEtGXLQRX7amfsFcv0OqrXBzRSxO4gXrtAKh18R1XoGsVli61fqzfmy6na/cxC2Pq3eqhPq/2eo3jey/XXtvv/XeMYg6P6Hak1xMgUPZLRg8cwF6jVuU61Phm9AHvHS65J2jl3ri6SLPP8SLV9fMQfWpuAXGTeeqRUqPP0tqvVGvzWI5l6k5VlE2PoMT8cTtIus3l6mNcHalKh5k1aYaOEqqvOG2NHyK0vVayDxytu1/DCr3A/dhgJWpiCQYLQgQGw/SLW+iBauzuRZlmD3nzRNH9AussGMOMPKlGjpTVohqo7fCk9/U8vPFLQxfdGjafsg00WevUj10FaotgzGpsjNH2kF2D/19EGw91+q9UU8//JUnub4Gswy0EWOG8/S8gtbn6LaMpiZIrZVQ3u5nnn7S1zrCTZtbkPUvIGm74t0FxkEO3+i2nEYmRKuf1HLNFIj2b6srloAGHuM5mmN5ZR9WQ66yPobHalOANOOo7QpQfcx9Yqeo2UqO/dRrU/SS8O2oJ5n6fuEdpE7x6m2iNKmhGuf1DKLlq+jOu+Irnqgl2h524CNSjR9z2S6yCvvoroiSpuSiUhXDRvCiJjWN4hO1PK2gKXrmwABGplYMfMBbPk2JVCNfGpaIWx+mGsrQG7dn+lklCFcfjdNrwrCtVu1vDHjYTMXZ9TQiw4JTlN1PtNWRbDziOrp3Kmqz7dlVjpBPH+5eji3qLLen/TcWBpVIPYeVfnrM8fh+heodhxGpoBMBP3iq6nuyUakag3tucxdoqozu9hjY1OwVjKaOZBqxM20TxZ48OF3qLYMxqaAqKVPnaMaqSrc5iiQrj2ihVep8VtEtWWwMqUftNVg7DK9IM2PcO1Zjtx6QHsOQHbctnvbmaKQGz/MFsYwEvJsIF58rfYMouW3Up0J1qYABEhoBVIFZLqzlezkLHqjv6NaE5xMEaSBk1WtPgqp8vuD6mZ+fhAE61wzAqY30Nj6WjfPIHrZ+ITmh7jWECdTQHr6Zd9zjK3Y/vUgXL1xEM8+N0k/WRshOsawTNH8FckKpOj+nepsoLPCnnapOZsS9FdVn/xirXCIlmTasmAghhnpWD3M0XSByRp42PxY5vpo8RrVHqo3yHIMATCdMvyRDAlbt1KtDc6mALnxXa2AwKbRl6o+xipmOq0hyW4wcl0eYu8xmk7C3KUH4yuLpYdw7TY9rdkLlVH+Zg+8mALSwdjx0uupjiE2j2euZ4St2+j1suDwgfTWjDTxwkuTniS7lnFg9DEtDWy4ZVpbvJkidh7SCgqCMevUCKiLVj+QuS6PvAa+aHqcRXAyosVr1T2MXylMh8Oiiu2LPaq1xZspIByNvJ99XuEMqdz6hdE6SV50O4zF33MDFcR2Jq0isH++6EipJN5t9qIzenSLmc4Fr6YAzIyiR5ZbpagbRojp6IMoQ14DL1u3J38vihVgDX4RiGErahMxM46Zaqw0sr+74t2UIkT332oEfA19EEVgHYWlB84sKql/2d8BxjfpNMvgM2jbhImZggMz49RWt7LInBOPsGai6TonqA6Ma/DzsN1r6cJETMHAjd1wKRrH8hv4xTdo2qIHyAZ7ZUHAyKSi+UHlprierJq35BzsnqT6QFWRVN+bp3oTkAZL2zeVmuLjqNu8LQ3omubB9ADr9SwPEyZhTGWm+DAE1RNL2xYca8vyMaJxbuXGVGKKr8OgTUbapVDd8fTinA3oNFRpjHdTnBr1EWI1+MSeFJaHC9JX+RAwEmzTPFzxagq6vewGbMib53IFe1VYfjaEq37WT9J4MyUZGFqOQxhIj+Xjg/T+Gheq2HXgxxScFWkxUs8jXC6YYGzflUxxPPFvPux6wOILXLAJ4i7Ciyn4tbDC2oIIEZYPVjSZPo+8jwhggcvnWx3PXqwGuC2alw3OpuDY8fQuJhcwFd6TMc0rff7LOJL4K5IOiAwnKcdhG6LKcDYlSp0V6UrRof8YI7BrihDdf9C0JDlPxoUkIHHPzy4EJ1OwfYwV0Bqc2pATdIF2AHNbxhScyRJ5/myIr337TqZEK+7TFqMgSJrlUxXh6eynQ5xoHEuWi1leJjiZMroC5wMfgWwmJGcnk3K4ULR8UBZrU3zfULR4Nc2natInqbpS1BUvi70pW7+khbJFnnY7pcEWHDfIymMLjkdh+ZhgbYogsV7WqC618aGdHknHRLuAzgXLwwT7N8XjHFLur6vfUl3avylOJotXQffRgeg1krERup/oqSGKJQjWktVJDAqDoDMIxI5i7yDQTgo17glVevmH2MhOdqu1LT4O6LFv6EUv6cKygpkid/hCVnpzkiu50+1qsIqgPHaNKQidonkYYG+KAsHWrGAmFDXw+2SjqQsIfWL5gPD0N+g1pvgIbncyhe1iMiVv+RZfI2J6V/LOqEe1F8+9kF5TFuxKZmmb4mQKSH+/ygRRcJo2zoVk17giN75H8wPpDx8YMXNOUqWzdE1xNgXQQo6hqJeSHNqZCobwCctziO1Sts+9L15MAdKgTvb1mleFiTFx4/xkYxNLxxZvpgDsJz/YmKlvFRiC6PiibQt1AiNzBKmz+xiCmGh2rSteTTmDqltRTWDHFA67EWr0jw9wUm2NwdfqYE649gn1g7o+OaEIM8EINi+z79KWakyZ4sTUlBpSO1OwrMrqb98g/ovlXwdqZ4owDI6wxcdiVFXUsvrCIQHsQfrC56dEqqCWprBNrT7Bl05ZvnWhtg19vGh/jHoR+HJRIAOaZ12orSli9y/JfBJ7sC5UtXnUJ7U1BcjNe+mDteWonOBXa1OAr60LVX9LxSe1NwWYhqumQRQnS7euHAlTAA4bwHkv7KHngbMdxa7dRwAOkyNjyhAc8hYtvCLZRs2MwGdpYZ6PoLjD4siZcgaclLfXSGagMZOLozl8Hv52mBxdU85ipqbUkKkpNWRqSg2ZmlJDpqbUjscH/wfV/O1o6PFdEQAAAABJRU5ErkJggg==",
                 "backendService": {
-                  "serviceUrl": "[[variables('serviceUrl')]"
+                  "serviceUrl": "[[variables('service')]"
                 },
                 "apiType": "Rest",
                 "swagger": {
                   "swagger": "2.0",
                   "info": {
                     "title": "Default title",
+                    "description": "[variables('blanks')]",
                     "version": "1.0"
                   },
                   "host": "[[concat(parameters('API Hostname'), ':', parameters('API Port'))]",
@@ -747,6 +1393,8 @@
                   "schemes": [
                     "[[parameters('Http Scheme')]"
                   ],
+                  "consumes": "[variables('TemplateEmptyArray')]",
+                  "produces": "[variables('TemplateEmptyArray')]",
                   "paths": {
                     "/api/alert": {
                       "post": {
@@ -1778,17 +2426,20 @@
                     }
                   },
                   "security": [
-                    {}
-                  ]
+                    {
+                      "basic_auth": "[variables('TemplateEmptyArray')]"
+                    }
+                  ],
+                  "tags": "[variables('TemplateEmptyArray')]"
                 }
               }
             },
             {
               "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
               "apiVersion": "2022-01-01-preview",
-              "name": "[[concat(variables('workspace-name'),'/Microsoft.SecurityInsights/',concat('LogicAppsCustomConnector-', last(split(variables('playbookId'),'/'))))]",
+              "name": "[[concat(variables('workspace-name'),'/Microsoft.SecurityInsights/',concat('LogicAppsCustomConnector-', last(split(variables('playbookId1'),'/'))))]",
               "properties": {
-                "parentId": "[[variables('playbookId')]",
+                "parentId": "[[variables('playbookId1')]",
                 "contentId": "[variables('_playbookContentId1')]",
                 "kind": "LogicAppsCustomConnector",
                 "version": "[variables('playbookVersion1')]",
@@ -1810,37 +2461,30 @@
               }
             }
           ]
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId1')]",
+        "contentKind": "LogicAppsCustomConnector",
+        "displayName": "TheHiveConnector",
+        "contentProductId": "[variables('_playbookcontentProductId1')]",
+        "id": "[variables('_playbookcontentProductId1')]",
+        "version": "[variables('playbookVersion1')]"
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName2')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
-      "properties": {
-        "description": "TheHive-CreateAlert playbook",
-        "displayName": "TheHive-CreateAlert playbook"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName2'),'/',variables('playbookVersion2'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName2'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "TheHive-CreateAlert Playbook with template version 2.0.2",
+        "description": "TheHive-CreateAlert Playbook with template version 3.1.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion2')]",
@@ -1898,6 +2542,8 @@
                 },
                 "displayName": "[[variables('TheHiveConnectionName')]",
                 "parameterValues": {
+                  "username": "[variables('blanks')]",
+                  "password": "[variables('blanks')]",
                   "authType": "basic",
                   "gateway": {
                     "id": "[[concat('/subscriptions/',subscription().subscriptionId,'/resourceGroups/',resourceGroup().name,'/providers/Microsoft.Web/connectionGateways/',parameters('onPremiseGatewayName'))]"
@@ -2121,7 +2767,7 @@
             "description": "Once a new Microsoft Sentinel incident is created, this playbook gets triggered and performs the following actions:\n 1. Parses alert extended properties. \n 2. Parses alert custom details.\n 3. Creates alert in TheHive with description, source, sourceRef, title and type passed.",
             "prerequisites": [
               "1. TheHive API Connector has to be deployed prior to the deployment of this playbook under the same subscription.",
-			  "2. Data gateway should be deployed under the same subscription and resource group as playbooks.",
+              "2. Data gateway should be deployed under the same subscription and resource group as playbooks.",
               "3. TheHive API credentials are required. Refer to the TheHive API Connector documentation."
             ],
             "postDeployment": [
@@ -2151,37 +2797,30 @@
               }
             ]
           }
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId2')]",
+        "contentKind": "Playbook",
+        "displayName": "TheHive-CreateAlert",
+        "contentProductId": "[variables('_playbookcontentProductId2')]",
+        "id": "[variables('_playbookcontentProductId2')]",
+        "version": "[variables('playbookVersion2')]"
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName3')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
-      "properties": {
-        "description": "TheHive-CreateCase playbook",
-        "displayName": "TheHive-CreateCase playbook"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName3'),'/',variables('playbookVersion3'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName3'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "TheHive-CreateCase Playbook with template version 2.0.2",
+        "description": "TheHive-CreateCase Playbook with template version 3.1.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion3')]",
@@ -2239,6 +2878,8 @@
                 },
                 "displayName": "[[variables('TheHiveConnectionName')]",
                 "parameterValues": {
+                  "username": "[variables('blanks')]",
+                  "password": "[variables('blanks')]",
                   "authType": "basic",
                   "gateway": {
                     "id": "[[concat('/subscriptions/',subscription().subscriptionId,'/resourceGroups/',resourceGroup().name,'/providers/Microsoft.Web/connectionGateways/',parameters('onPremiseGatewayName'))]"
@@ -2483,7 +3124,7 @@
             "description": "Once a new Microsoft Sentinel incident is created, this playbook gets triggered and performs the following actions:\n 1. Creates case in TheHive instance with enriched description and title.\n2. Gets Hosts, IPs entities.\n3. Creates task and bind it to case.\n4. Creates observables with hosts and IPs for created case.",
             "prerequisites": [
               "1. TheHive API Connector has to be deployed prior to the deployment of this playbook under the same subscription.",
-			  "2. Data gateway should be deployed under the same subscription and resource group as playbooks.",
+              "2. Data gateway should be deployed under the same subscription and resource group as playbooks.",
               "3. TheHive API credentials are required. Refer to the TheHive API Connector documentation."
             ],
             "postDeployment": [
@@ -2517,37 +3158,30 @@
               }
             ]
           }
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId3')]",
+        "contentKind": "Playbook",
+        "displayName": "TheHive-CreateCase",
+        "contentProductId": "[variables('_playbookcontentProductId3')]",
+        "id": "[variables('_playbookcontentProductId3')]",
+        "version": "[variables('playbookVersion3')]"
       }
     },
     {
-      "type": "Microsoft.Resources/templateSpecs",
-      "apiVersion": "2021-05-01",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentTemplates",
+      "apiVersion": "2023-04-01-preview",
       "name": "[variables('playbookTemplateSpecName4')]",
       "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
-      "properties": {
-        "description": "TheHive-LockUser playbook",
-        "displayName": "TheHive-LockUser playbook"
-      }
-    },
-    {
-      "type": "Microsoft.Resources/templateSpecs/versions",
-      "apiVersion": "2021-05-01",
-      "name": "[concat(variables('playbookTemplateSpecName4'),'/',variables('playbookVersion4'))]",
-      "location": "[parameters('workspace-location')]",
-      "tags": {
-        "hidden-sentinelWorkspaceId": "[variables('workspaceResourceId')]",
-        "hidden-sentinelContentType": "Playbook"
-      },
       "dependsOn": [
-        "[resourceId('Microsoft.Resources/templateSpecs', variables('playbookTemplateSpecName4'))]"
+        "[extensionResourceId(resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspace')), 'Microsoft.SecurityInsights/contentPackages', variables('_solutionId'))]"
       ],
       "properties": {
-        "description": "TheHive-LockUser Playbook with template version 2.0.2",
+        "description": "TheHive-LockUser Playbook with template version 3.1.0",
         "mainTemplate": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
           "contentVersion": "[variables('playbookVersion4')]",
@@ -2605,6 +3239,8 @@
                 },
                 "displayName": "[[variables('TheHiveConnectionName')]",
                 "parameterValues": {
+                  "username": "[variables('blanks')]",
+                  "password": "[variables('blanks')]",
                   "authType": "basic",
                   "gateway": {
                     "id": "[[concat('/subscriptions/',subscription().subscriptionId,'/resourceGroups/',resourceGroup().name,'/providers/Microsoft.Web/connectionGateways/',parameters('onPremiseGatewayName'))]"
@@ -2957,7 +3593,7 @@
             "description": "Once a new Microsoft Sentinel incident is created, this playbook gets triggered and performs the following actions:\n 1. Parses alerts custom details \n 2. Locks Users by UserId or UserLogin passed from alert.",
             "prerequisites": [
               "1. TheHive API Connector has to be deployed prior to the deployment of this playbook under the same subscription.",
-			  "2. Data gateway should be deployed under the same subscription and resource group as playbooks.",
+              "2. Data gateway should be deployed under the same subscription and resource group as playbooks.",
               "3. TheHive API credentials are required. Refer to the TheHive API Connector documentation."
             ],
             "postDeployment": [
@@ -2987,17 +3623,35 @@
               }
             ]
           }
-        }
+        },
+        "packageKind": "Solution",
+        "packageVersion": "[variables('_solutionVersion')]",
+        "packageName": "[variables('_solutionName')]",
+        "packageId": "[variables('_solutionId')]",
+        "contentSchemaVersion": "3.0.0",
+        "contentId": "[variables('_playbookContentId4')]",
+        "contentKind": "Playbook",
+        "displayName": "TheHive-LockUser",
+        "contentProductId": "[variables('_playbookcontentProductId4')]",
+        "id": "[variables('_playbookcontentProductId4')]",
+        "version": "[variables('playbookVersion4')]"
       }
     },
     {
-      "type": "Microsoft.OperationalInsights/workspaces/providers/metadata",
-      "apiVersion": "2022-01-01-preview",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/contentPackages",
+      "apiVersion": "2023-04-01-preview",
       "location": "[parameters('workspace-location')]",
       "properties": {
-        "version": "2.0.2",
+        "version": "3.1.0",
         "kind": "Solution",
-        "contentSchemaVersion": "2.0.0",
+        "contentSchemaVersion": "3.0.0",
+        "displayName": "TheHive",
+        "publisherDisplayName": "Microsoft Sentinel, Microsoft Corporation",
+        "descriptionHtml": "<p><strong>Note:</strong> Please refer to the following before installing the solution:</p>\n<p>• Review the solution <a href=\"https://github.com/Azure/Azure-Sentinel/tree/master/Solutions/TheHive/ReleaseNotes.md\">Release Notes</a></p>\n<p>• There may be <a href=\"https://aka.ms/sentinelsolutionsknownissues\">known issues</a> pertaining to this Solution, please refer to them before installing.</p>\n<p><a href=\"http://thehive-project.org/\">TheHive</a> solution provides the capability to ingest common The Hive events into Microsoft Sentinel through Webhooks. The Hive can notify external system of modification events (case creation, alert update, task assignment) in real time. When a change occurs in The Hive, an HTTPS POST request with event information is sent to a callback data connector URL.  Refer to <a href=\"https://docs.thehive-project.org/thehive/legacy/thehive3/admin/webhooks/\">Webhooks documentation</a> for more information.</p>\n<p><strong>Underlying Microsoft Technologies used:</strong></p>\n<p>This solution takes a dependency on the following technologies, and some of these dependencies either may be in <a href=\"https://azure.microsoft.com/support/legal/preview-supplemental-terms/\">Preview</a> state or might result in additional ingestion or operational costs:</p>\n<ol type=\"a\">\n<li><a href=\"https://docs.microsoft.com/azure/azure-monitor/logs/data-collector-api\">Azure Monitor HTTP Data Collector API</a> b. <a href=\"https://azure.microsoft.com/services/functions/#overview\">Azure Functions </a></li>\n</ol>\n<p><strong>Data Connectors:</strong> 1, <strong>Parsers:</strong> 1, <strong>Custom Azure Logic Apps Connectors:</strong> 1, <strong>Playbooks:</strong> 3</p>\n<p><a href=\"https://aka.ms/azuresentinel\">Learn more about Microsoft Sentinel</a> | <a href=\"https://aka.ms/azuresentinelsolutionsdoc\">Learn more about Solutions</a></p>\n",
+        "contentKind": "Solution",
+        "contentProductId": "[variables('_solutioncontentProductId')]",
+        "id": "[variables('_solutioncontentProductId')]",
+        "icon": "<img src=\"https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/Logos/Azure_Sentinel.svg\" width=\"75px\" height=\"75px\">",
         "contentId": "[variables('_solutionId')]",
         "parentId": "[variables('_solutionId')]",
         "source": {
@@ -3020,13 +3674,13 @@
           "criteria": [
             {
               "kind": "DataConnector",
-              "contentId": "[variables('_dataConnectorContentId1')]",
-              "version": "[variables('dataConnectorVersion1')]"
+              "contentId": "[variables('_dataConnectorContentIdConnections1')]",
+              "version": "[variables('dataConnectorCCPVersion')]"
             },
             {
               "kind": "Parser",
-              "contentId": "[variables('_parserContentId1')]",
-              "version": "[variables('parserVersion1')]"
+              "contentId": "[variables('parserObject1').parserContentId1]",
+              "version": "[variables('parserObject1').parserVersion1]"
             },
             {
               "kind": "LogicAppsCustomConnector",

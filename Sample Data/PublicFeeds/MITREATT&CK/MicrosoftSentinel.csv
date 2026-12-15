@@ -197697,7 +197697,7 @@ or (InitiatingProcessCommandLine has_any(""start"") and InitiatingProcessCommand
 | extend timestamp = TimeGenerated, AccountCustomEntity = Account, HostCustomEntity = Computer",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/PotentialMicrosoftSecurityServicesTampering.yaml,2022-05-20
 CommandAndControl,T1568,Azure,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",DNS,DnsEvents,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197717,7 +197717,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1568,Windows,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",DNS,DnsEvents,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197737,7 +197737,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1568,Linux,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",DNS,DnsEvents,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197757,7 +197757,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1568,Azure,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",AzureMonitor(VMInsights),VMConnection,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197777,7 +197777,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1568,Windows,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",AzureMonitor(VMInsights),VMConnection,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197797,7 +197797,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1568,Linux,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",AzureMonitor(VMInsights),VMConnection,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197817,7 +197817,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1008,Azure,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",DNS,DnsEvents,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197837,7 +197837,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1008,Windows,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",DNS,DnsEvents,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197857,7 +197857,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1008,Linux,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",DNS,DnsEvents,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197877,7 +197877,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1008,Azure,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",AzureMonitor(VMInsights),VMConnection,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197897,7 +197897,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1008,Windows,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",AzureMonitor(VMInsights),VMConnection,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true
@@ -197917,7 +197917,7 @@ let badNames = dynamic([""aaa.stage."", ""post.1""]);
 ",,,,,,https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/CobaltDNSBeacon.yaml,2022-05-20
 CommandAndControl,T1008,Linux,Hunting,Azure Sentinel Community Github,dde206fc-3f0b-4175-bb5d-42d2aae9d4c9,Cobalt Strike DNS Beaconing,"'Cobalt Strike is a famous Pen Test tool that is used by pen testers as well as attackers alike To compromise an environment. 
 The query tries to detect suspicious DNS queries known from Cobalt Strike beacons.
-This is based out of sigma rules described here: https://github.com/Neo23x0/sigma/blob/master/rules/network/net_mal_dns_cobaltstrike.yml'
+This is based out of sigma rules described here: https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/network/dns/net_dns_mal_cobaltstrike.yml'
 ",AzureMonitor(VMInsights),VMConnection,"
 let badNames = dynamic([""aaa.stage."", ""post.1""]);
 (union isfuzzy=true

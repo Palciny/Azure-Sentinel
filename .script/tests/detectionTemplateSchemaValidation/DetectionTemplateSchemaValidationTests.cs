@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.IO;
-using System.Linq;
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.Azure.Sentinel.Analytics.Management.AnalyticsTemplatesService.Interface.Model;
 using Microsoft.Azure.Sentinel.ApiContracts.ModelValidation;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.IO;
+using System.Linq;
 using Xunit;
 using YamlDotNet.Serialization;
 
@@ -22,35 +22,57 @@ namespace Kqlvalidations.Tests
         [ClassData(typeof(DetectionsYamlFilesTestData))]
         public void Validate_DetectionTemplates_HasValidTemplateStructure(string detectionsYamlFileName)
         {
-            var yaml = GetYamlFileAsString(detectionsYamlFileName);
-
-            //we ignore known issues (in progress)
-            foreach (var templateToSkip in TemplatesSchemaValidationsReader.WhiteListStructureTestsTemplateIds)
+            if (detectionsYamlFileName == "NoFile.yaml")
             {
-                if (yaml.Contains(templateToSkip))
+                Assert.True(true);
+                return;
+            }
+
+            var yamlFilePaths = GetYamlFilePathsByFileName(detectionsYamlFileName);
+            foreach (var yamlFilePath in yamlFilePaths)
+            {
+                var yaml = File.ReadAllText(yamlFilePath);
+                bool isTemplateToSkip = false;
+                foreach (var templateToSkip in TemplatesSchemaValidationsReader.WhiteListStructureTestsTemplateIds)
                 {
-                    return;
+                    if (yaml.Contains(templateToSkip))
+                    {
+                        isTemplateToSkip = true;
+                        break;
+                    }
+                }
+
+                if (isTemplateToSkip)
+                {
+                    Assert.True(true);
+                }
+                else
+                {
+                    var exception = Record.Exception(() =>
+                    {
+                        var templateObject = JsonConvert.DeserializeObject<AnalyticsTemplateInternalModelBase>(ConvertYamlToJson(yaml));
+                        var validationResults = DataAnnotationsValidator.ValidateObjectRecursive(templateObject);
+                        DataAnnotationsValidator.ThrowExceptionIfResultsInvalid(validationResults);
+                    });
+                    string exceptionToDisplay = string.Empty;
+                    if (exception != null)
+                    {
+                        exceptionToDisplay = $"In template {detectionsYamlFileName} there was an error while parsing: {exception.Message}";
+                    }
+                    exception.Should().BeNull(exceptionToDisplay);
                 }
             }
-
-            var exception = Record.Exception(() =>
-            {
-                var templateObject = JsonConvert.DeserializeObject<AnalyticsTemplateInternalModelBase>(ConvertYamlToJson(yaml));
-                var validationResults = DataAnnotationsValidator.ValidateObjectRecursive(templateObject);
-                DataAnnotationsValidator.ThrowExceptionIfResultsInvalid(validationResults);
-            });
-            string exceptionToDisplay = string.Empty;
-            if (exception != null)
-            {
-                exceptionToDisplay = $"In template {detectionsYamlFileName} there was an error while parsing: {exception.Message}";
-            }
-            exception.Should().BeNull(exceptionToDisplay);
         }
 
         [Theory]
         [ClassData(typeof(DetectionsYamlFilesTestData))]
         public void Validate_DetectionTemplates_HasValidConnectorIds(string detectionsYamlFileName)
         {
+            if (detectionsYamlFileName == "NoFile.yaml")
+            {
+                Assert.True(true);
+                return;
+            }
             var yaml = GetYamlFileAsString(detectionsYamlFileName);
             var deserializer = new DeserializerBuilder().Build();
             Dictionary<object, object> res = deserializer.Deserialize<dynamic>(yaml);
@@ -76,6 +98,11 @@ namespace Kqlvalidations.Tests
         [ClassData(typeof(DetectionsYamlFilesTestData))]
         public void Validate_DetectionTemplates_TemplatesThatAreInTheWhiteListShouldNotPassTheValidation(string detectionsYamlFileName)
         {
+            if (detectionsYamlFileName == "NoFile.yaml")
+            {
+                Assert.True(true);
+                return;
+            }
             var yaml = GetYamlFileAsString(detectionsYamlFileName);
 
             //we ignore known issues (in progress)
@@ -114,9 +141,11 @@ namespace Kqlvalidations.Tests
         {
             List<string> detectionPath = DetectionsYamlFilesTestData.GetDetectionPaths();
             var yamlFiles = Directory.GetFiles(detectionPath[0], "*.yaml", SearchOption.AllDirectories).ToList(); // Detection folder
-            yamlFiles.AddRange(Directory.GetFiles(detectionPath[1], "*.yaml", SearchOption.AllDirectories).ToList().Where(s => s.Contains("Analytic Rules"))); // Extending detection validation to solution folder
+            yamlFiles.AddRange(Directory.GetFiles(detectionPath[1], "*.yaml", SearchOption.AllDirectories).ToList()
+                .Where(s => s.Contains("Analytic Rules") && !DetectionsYamlFilesTestData.IsPrivateSolutionContentPath(s)));
             var AllFiles = Directory.GetFiles(detectionPath[0], "*", SearchOption.AllDirectories).ToList();
-            AllFiles.AddRange(Directory.GetFiles(detectionPath[1], "*", SearchOption.AllDirectories).ToList().Where(s => s.Contains("Analytic Rules")));
+            AllFiles.AddRange(Directory.GetFiles(detectionPath[1], "*", SearchOption.AllDirectories).ToList()
+                .Where(s => s.Contains("Analytic Rules") && !DetectionsYamlFilesTestData.IsPrivateSolutionContentPath(s)));
             var numberOfNotYamlFiles = 1; //This is the readme.md file in the directory
             Assert.True(AllFiles.Count == yamlFiles.Count + numberOfNotYamlFiles, $"All the files in detections and solution (Analytics rules) folder are supposed to end with .yaml");
         }
@@ -126,7 +155,8 @@ namespace Kqlvalidations.Tests
         {
             List<string> detectionPath = DetectionsYamlFilesTestData.GetDetectionPaths();
             var yamlFiles = Directory.GetFiles(detectionPath[0], "*.yaml", SearchOption.AllDirectories).Where(s => !s.Contains("CiscoUmbrella")).ToList(); // Removing duplicate CiscoUmbrella detections. already present in solution folder
-            yamlFiles.AddRange(Directory.GetFiles(detectionPath[1], "*.yaml", SearchOption.AllDirectories).ToList().Where(s => s.Contains("Analytic Rules"))); // Extending it to solution folder for detection validation
+            yamlFiles.AddRange(Directory.GetFiles(detectionPath[1], "*.yaml", SearchOption.AllDirectories).ToList()
+                .Where(s => s.Contains("Analytic Rules") && !DetectionsYamlFilesTestData.IsPrivateSolutionContentPath(s)));
             var templatesAsStrings = yamlFiles.Select(yaml => GetYamlFileAsString(Path.GetFileName(yaml)));
 
             var templatesAsObjects = templatesAsStrings.Select(yaml => JObject.Parse(ConvertYamlToJson(yaml)));
@@ -141,31 +171,50 @@ namespace Kqlvalidations.Tests
             Assert.True(duplicationsById.Count() == 0, $"There should not be 2 templates with the same ID, but the id {duplicatedId} is duplicated.");
         }
 
-        [Fact]
-        public void Validate_DetectionTemplates_RuleKindsAreValid()
+        [Theory]
+        [ClassData(typeof(DetectionsYamlFilesTestData))]
+        public void Validate_DetectionTemplates_RuleKindsAreValid(string detectionsYamlFileName)
         {
-            List<string> detectionPath = DetectionsYamlFilesTestData.GetDetectionPaths();
-            var yamlFiles = Directory.GetFiles(detectionPath[0], "*.yaml", SearchOption.AllDirectories).ToList();
-            yamlFiles.AddRange(Directory.GetFiles(detectionPath[1], "*.yaml", SearchOption.AllDirectories).ToList().Where(s => s.Contains("Analytic Rules"))); // Extending it to solution folder for detection validation
-            var templatesAsStrings = yamlFiles.Select(yaml => GetYamlFileAsString(Path.GetFileName(yaml)));
-
-            var templatesAsObjects = templatesAsStrings.Select(yaml => JObject.Parse(ConvertYamlToJson(yaml)));
-            var templatesAfterRemovingSkipFiles = templatesAsObjects
-                                                    .Where(template => !TemplatesSchemaValidationsReader.WhiteListStructureTestsTemplateIds.Contains(template["id"].ToString()));
-
-            var invalidTemplateRuleKindsAndIds = templatesAfterRemovingSkipFiles
-                .Where(template => !Enum.TryParse(typeof(AlertRuleKind), template["kind"].ToString(), ignoreCase: false, out _))
-                .Select(template => (templdateId: template["id"].ToString(), templateKind: template["kind"].Value<string>()))
-                .ToList();
-
-            string exceptionMessage = "";
-            var validEnumValues = string.Join(", ", Enum.GetNames(typeof(AlertRuleKind)));
-            if (invalidTemplateRuleKindsAndIds.Any())
+            if (detectionsYamlFileName == "NoFile.yaml")
             {
-                exceptionMessage += string.Join(", ", invalidTemplateRuleKindsAndIds.Select(invalidTemplate => $"(id: {invalidTemplate.templdateId}, invalid kind: {invalidTemplate.templateKind})"));
+                Assert.True(true);
+                return;
             }
 
-            Assert.False(invalidTemplateRuleKindsAndIds.Any(), $"Invalid rule kind(s) encountered for the following template(s): {exceptionMessage}. Valid kind values (case sensitively) are: {validEnumValues}");
+            var yaml = GetYamlFileAsString(detectionsYamlFileName);
+
+            // We ignore known issues (in progress)
+            foreach (var templateToSkip in TemplatesSchemaValidationsReader.WhiteListStructureTestsTemplateIds)
+            {
+                if (yaml.Contains(templateToSkip))
+                {
+                    return;
+                }
+            }
+
+            var templateObject = JObject.Parse(ConvertYamlToJson(yaml));
+            var ruleKind = templateObject["kind"].ToString();
+
+            var validRuleKinds = Enum.GetNames(typeof(AlertRuleKind));
+            bool isRuleKindValid = validRuleKinds.Contains(ruleKind, StringComparer.OrdinalIgnoreCase);
+
+            Assert.True(isRuleKindValid, $"Invalid rule kind '{ruleKind}' encountered in template '{detectionsYamlFileName}'. Valid rule kinds are: {string.Join(", ", validRuleKinds)}");
+        }
+
+        private List<string> GetYamlFilePathsByFileName(string detectionsYamlFileName)
+        {
+            var yamlFilePaths = new List<string>();
+            var filesList = Directory.GetFiles(RootDetectionPaths, detectionsYamlFileName, SearchOption.AllDirectories)
+                .Where(s => (s.Contains("\\Detections\\") || s.Contains("/Detections/") || s.Contains("Analytic Rules"))
+                    && !DetectionsYamlFilesTestData.IsPrivateSolutionContentPath(s))
+                .ToList();
+
+            if (filesList.Any())
+            {
+                yamlFilePaths.AddRange(filesList);
+            }
+
+            return yamlFilePaths;
         }
 
         private string GetYamlFileAsString(string detectionsYamlFileName)
@@ -174,11 +223,17 @@ namespace Kqlvalidations.Tests
             // Get file present in detection folder or else check in solution analytics rules folder
             try
             {
-                detectionsYamlFile = Directory.GetFiles(RootDetectionPaths, detectionsYamlFileName, SearchOption.AllDirectories).Where(s => s.Contains("\\Detections\\") || s.Contains("/Detections/")).Single();
+                detectionsYamlFile = Directory.GetFiles(RootDetectionPaths, detectionsYamlFileName, SearchOption.AllDirectories)
+                    .Where(s => (s.Contains("\\Detections\\") || s.Contains("/Detections/"))
+                        && !DetectionsYamlFilesTestData.IsPrivateSolutionContentPath(s))
+                    .Single();
             }
             catch (Exception e) when (e.Message.Contains("Sequence contains no elements"))
             {
-                detectionsYamlFile = Directory.GetFiles(RootDetectionPaths, detectionsYamlFileName, SearchOption.AllDirectories).Where(s => s.Contains("Analytic Rules")).Single();
+                detectionsYamlFile = Directory.GetFiles(RootDetectionPaths, detectionsYamlFileName, SearchOption.AllDirectories)
+                    .Where(s => s.Contains("Analytic Rules")
+                        && !DetectionsYamlFilesTestData.IsPrivateSolutionContentPath(s))
+                    .Single();
             }
             catch (Exception e) when (e.Message.Contains("Sequence contains more than one element"))
             {

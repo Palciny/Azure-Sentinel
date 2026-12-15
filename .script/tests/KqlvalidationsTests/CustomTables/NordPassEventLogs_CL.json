@@ -1,0 +1,73 @@
+{
+  "Name": "NordPassEventLogs_CL",
+  "Properties": [
+    {
+      "Name": "action",
+      "Type": "string"
+    },
+    {
+      "Name": "initiator",
+      "Type": "string"
+    },
+    {
+      "Name": "metadata",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "organization_uuid",
+      "Type": "string"
+    },
+    {
+      "Name": "TimeGenerated",
+      "Type": "datetime"
+    },
+    {
+      "Name": "timestamp",
+      "Type": "long"
+    },
+    {
+      "Name": "user_email",
+      "Type": "string"
+    },
+    {
+      "Name": "user_uuid",
+      "Type": "string"
+    },
+    {
+      "Name": "event_type",
+      "Type": "string"
+    },
+    {
+      "Name": "inserted_at",
+      "Type": "long"
+    },
+    {
+      "Name": "category",
+      "Type": "string"
+    },
+    {
+      "Name": "client_type",
+      "Type": "string"
+    },
+    {
+      "Name": "mode",
+      "Type": "string"
+    },
+    {
+      "Name": "device",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "application",
+      "Type": "dynamic"
+    },
+    {
+      "Name": "ip_address",
+      "Type": "string"
+    },
+    {
+      "Name": "schema_version",
+      "Type": "int"
+    }
+  ]
+}

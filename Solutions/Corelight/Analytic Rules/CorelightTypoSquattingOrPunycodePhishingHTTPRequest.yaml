@@ -7,7 +7,10 @@ status: Available
 requiredDataConnectors:
   - connectorId: Corelight
     dataTypes:
-      - Corelight
+      - corelight_http
+      - corelight_http_red
+      - corelight_http2
+      - corelight_http_agg
 queryFrequency: 1h
 queryPeriod: 1h
 triggerOperator: gt
@@ -17,16 +20,14 @@ tactics:
 relevantTechniques:
   - T1566
 query: |
-  Corelight
-  | where EventType =~ 'http'
-  | where HttpRequestMethod =~ 'GET'
-  | where isempty(HttpReferrerOriginal)
-  | where HttpRequestHeaderHost has 'xn--'
-  | extend IPCustomEntity = SrcIpAddr
+  union isfuzzy=true corelight_http, corelight_http_agg
+  | where method =~ 'GET'
+  | where isempty(referrer)
+  | where host has 'xn--'
 entityMappings:
   - entityType: IP
     fieldMappings:
       - identifier: Address
-        columnName: IPCustomEntity
-version: 1.0.0
+        columnName: id_orig_h
+version: 2.2.0
 kind: Scheduled
